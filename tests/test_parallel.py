@@ -257,3 +257,24 @@ def test_parallel_maps_request_and_dense_excerpts(monkeypatch):
     assert len(response.results) == 1
     assert response.results[0].description == "First excerpt\n\nSecond excerpt"
     assert response.results[0].published_at == "2026-08-24"
+
+
+def test_parallel_truncates_oversized_markdown_excerpts_cleanly():
+    huge = ("Paragraph one has details.\n\n\n\n" + " ".join(["benchmark"] * 120))
+    parsed = ParallelProvider.parse(
+        {
+            "results": [
+                {
+                    "title": "Big page",
+                    "url": "https://example.com/big",
+                    "excerpts": [huge],
+                }
+            ]
+        }
+    )
+    desc = parsed.results[0].description
+    assert len(desc) <= 600
+    assert "\n\n\n" not in desc
+    assert desc.endswith("...")
+    # Should not end mid-word inside "benchmark"
+    assert desc[:-3].endswith("benchmark")

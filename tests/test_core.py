@@ -148,16 +148,15 @@ def test_public_provider_response_omits_empty_answer_and_redundant_provider():
         "answer": "answer",
         "results": [
             {
-                "title": "",
                 "url": "https://example.com",
-                "description": "",
             }
         ],
     }
-    # A keyword provider with no prose omits `answer` entirely, and rows
-    # never repeat the provider name that is already the enclosing key.
+    # A keyword provider with no prose omits `answer` entirely, empty result
+    # fields are omitted to save tokens, and rows never repeat the provider
+    # name that is already the enclosing key.
     assert response.to_dict()["providers"]["keywords"] == {
-        "results": [{"title": "", "url": "https://example.org", "description": ""}]
+        "results": [{"url": "https://example.org"}]
     }
 
 

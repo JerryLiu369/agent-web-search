@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from ..errors import exception_error, http_error
 from ..models import ProviderResponse, SearchRequest, SearchResult
+from ..text import clean_snippet
 from .base import Provider
 
 ENDPOINT = "https://api.parallel.ai/v1/search"
@@ -50,8 +51,12 @@ class ParallelProvider(Provider):
             excerpts = item.get("excerpts") or []
             if not isinstance(excerpts, list):
                 excerpts = []
-            description = "\n\n".join(
-                str(excerpt).strip() for excerpt in excerpts if str(excerpt).strip()
+            description = clean_snippet(
+                "\n\n".join(
+                    str(excerpt).strip()
+                    for excerpt in excerpts
+                    if str(excerpt).strip()
+                )
             )
             results.append(
                 SearchResult(

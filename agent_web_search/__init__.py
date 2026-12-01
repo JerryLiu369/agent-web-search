@@ -2,7 +2,7 @@
 
 # Defined before subpackage imports so modules reachable from `engine`
 # (e.g. providers/parallel.py) can fall back to it without a circular import.
-__version__ = "0.8.2"
+__version__ = "0.8.3"
 
 from .engine import SearchEngine
 from .models import SearchRequest, SearchResponse, SearchResult

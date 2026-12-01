@@ -119,3 +119,14 @@ def test_exa_mcp_path_used_without_key(monkeypatch):
     assert resp.error is None
     assert len(resp.results) == 1
     assert resp.results[0].url == "https://x.example"
+
+
+def test_exa_truncates_long_highlights_without_mid_word_cut(monkeypatch):
+    long_text = " ".join(["releasing"] * 100)
+    results = ExaProvider.parse_text(
+        f"Title: Long\nURL: https://example.com/long\nHighlights: {long_text}\n"
+    )
+    desc = results[0].description
+    assert len(desc) <= 600
+    assert desc.endswith("...")
+    assert desc[:-3].endswith("releasing")

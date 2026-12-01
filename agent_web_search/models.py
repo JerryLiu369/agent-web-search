@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from .text import clean_snippet
+
 
 @dataclass
 class SearchRequest:
@@ -89,11 +91,14 @@ class SearchResponse:
 
     def to_dict(self) -> dict[str, Any]:
         def result(x: SearchResult) -> dict[str, Any]:
-            d = {
-                "title": x.title,
-                "url": x.url,
-                "description": x.description,
-            }
+            d: dict[str, Any] = {}
+            if x.title:
+                d["title"] = x.title
+            if x.url:
+                d["url"] = x.url
+            description = clean_snippet(x.description)
+            if description:
+                d["description"] = description
             if x.published_at:
                 d["published_at"] = x.published_at
             if x.author:

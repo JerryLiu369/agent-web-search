@@ -10,7 +10,9 @@ from agent_web_search.models import SearchRequest
 from agent_web_search.providers.responses import (
     ResponsesProvider,
     build_payload,
+    is_grounding_redirect_url,
     parse,
+    resolve_redirect_url,
 )
 from agent_web_search.registry import PROVIDER_SPECS
 
@@ -497,3 +499,125 @@ def test_provider_reports_invalid_json_and_non_object_response():
     assert "test-key" not in (invalid.error or "")
     assert "test-key" not in (non_object.error or "")
     assert non_object.error == "responses response JSON must be an object"
+
+
+def test_is_grounding_redirect_url():
+    assert is_grounding_redirect_url(
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ123"
+    )
+    assert not is_grounding_redirect_url("https://example.com/page")
+    assert not is_grounding_redirect_url(
+        "https://vertexaisearch.cloud.google.com/other/path"
+    )
+
+
+def test_resolve_redirect_url_uses_head_then_get_and_falls_back():
+    redirect_url = (
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ123"
+    )
+
+    class _FakeOpener:
+        def __init__(self, handler):
+            self.handler = handler
+
+        def open(self, req, timeout=None):
+            return self.handler(req, timeout)
+
+    def head_302(req, _timeout):
+        raise urllib.error.HTTPError(
+            req.full_url,
+            302,
+            "Found",
+            {"Location": "https://canonical.example/article"},  # type: ignore[arg-type]
+            None,
+        )
+
+    with patch(
+        "agent_web_search.providers.responses.urllib.request.build_opener",
+        return_value=_FakeOpener(head_302),
+    ):
+        assert resolve_redirect_url(redirect_url) == "https://canonical.example/article"
+
+    methods = []
+
+    def head_405_then_get_302(req, _timeout):
+        methods.append(req.get_method())
+        if req.get_method() == "HEAD":
+            raise urllib.error.HTTPError(
+                req.full_url, 405, "Method Not Allowed", {}, None  # type: ignore[arg-type]
+            )
+        raise urllib.error.HTTPError(
+            req.full_url,
+            302,
+            "Found",
+            {"Location": "https://canonical.example/from-get"},  # type: ignore[arg-type]
+            None,
+        )
+
+    with patch(
+        "agent_web_search.providers.responses.urllib.request.build_opener",
+        return_value=_FakeOpener(head_405_then_get_302),
+    ):
+        assert (
+            resolve_redirect_url(redirect_url) == "https://canonical.example/from-get"
+        )
+    assert methods == ["HEAD", "GET"]
+
+    def timeout_err(_req, _timeout):
+        raise TimeoutError("timed out")
+
+    with patch(
+        "agent_web_search.providers.responses.urllib.request.build_opener",
+        return_value=_FakeOpener(timeout_err),
+    ):
+        assert resolve_redirect_url(redirect_url) == redirect_url
+
+
+def test_provider_resolves_and_deduplicates_grounding_redirect_urls():
+    r1 = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ1"
+    r2 = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ2"
+    r3 = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ3"
+    body = {
+        "model": "gemini-3.8-flash",
+        "output": [
+            {
+                "type": "web_search_call",
+                "action": {
+                    "sources": [
+                        {"url": r1, "title": ""},
+                        {"url": r2, "title": "Canonical Title"},
+                        {"url": r3, "title": "Fallback Title"},
+                    ]
+                },
+            }
+        ],
+    }
+    provider = ResponsesProvider(
+        api_key="test-key",
+        base_url="https://gateway.test/v1",
+        models=["gemini-3.8-flash"],
+    )
+
+    def fake_resolve(url, timeout=4.0):
+        return {
+            r1: "https://example.org/post",
+            r2: "https://example.org/post",
+            r3: r3,
+        }.get(url, url)
+
+    with (
+        patch(
+            "agent_web_search.providers.responses.urllib.request.urlopen",
+            return_value=_Response(body),
+        ),
+        patch(
+            "agent_web_search.providers.responses.resolve_redirect_url",
+            side_effect=fake_resolve,
+        ),
+    ):
+        resp = provider.search(SearchRequest("question", max_results=5))
+
+    assert [(row.url, row.title) for row in resp.results] == [
+        ("https://example.org/post", "Canonical Title"),
+        (r3, "Fallback Title"),
+    ]

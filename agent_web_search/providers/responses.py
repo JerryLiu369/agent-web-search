@@ -4,7 +4,9 @@ import json
 import math
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from .. import __version__
@@ -18,6 +20,10 @@ DEFAULT_MODELS = ["gpt-5-mini"]
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_TOOL_TYPE = "web_search"
 DEFAULT_TIMEOUT = 60.0
+DEFAULT_REDIRECT_TIMEOUT = 4.0
+
+GROUNDING_REDIRECT_HOST = "vertexaisearch.cloud.google.com"
+GROUNDING_REDIRECT_PREFIX = "/grounding-api-redirect/"
 
 BASE_URL_ENV = "AGENT_WEB_SEARCH_RESPONSES_BASE_URL"
 # Deprecated alias kept for backward compatibility; prefer BASE_URL_ENV.
@@ -33,6 +39,102 @@ USER_AGENT = f"agent-web-search/{__version__}"
 
 def _text(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
+
+
+def is_grounding_redirect_url(url: str) -> bool:
+    """Return True if URL is a Google Vertex grounding redirect link."""
+    if not url:
+        return False
+    parsed = urllib.parse.urlsplit(url)
+    return (
+        parsed.scheme in {"http", "https"}
+        and parsed.netloc.lower() == GROUNDING_REDIRECT_HOST
+        and parsed.path.startswith(GROUNDING_REDIRECT_PREFIX)
+    )
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def resolve_redirect_url(
+    url: str,
+    timeout: float = DEFAULT_REDIRECT_TIMEOUT,
+) -> str:
+    """Resolve a single redirect URL via Location header, falling back on error."""
+    if not is_grounding_redirect_url(url):
+        return url
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": USER_AGENT},
+            method=method,
+        )
+        try:
+            with opener.open(req, timeout=timeout) as response:
+                location = _text(response.headers.get("Location"))
+        except urllib.error.HTTPError as exc:
+            location = _text(exc.headers.get("Location")) if exc.headers else ""
+            code = exc.code
+            exc.close()
+            if code in {301, 302, 303, 307, 308} and location:
+                resolved = urllib.parse.urljoin(url, location)
+                if urllib.parse.urlsplit(resolved).scheme in {"http", "https"}:
+                    return resolved
+                return url
+            if method == "HEAD" and code in {400, 403, 405, 501}:
+                continue
+            return url
+        except Exception:  # noqa: BLE001 - redirect lookup is best-effort
+            return url
+        if location:
+            resolved = urllib.parse.urljoin(url, location)
+            if urllib.parse.urlsplit(resolved).scheme in {"http", "https"}:
+                return resolved
+        if method == "HEAD":
+            continue
+        return url
+    return url
+
+
+def _resolve_result_urls(
+    results: list[SearchResult],
+    timeout: float = DEFAULT_REDIRECT_TIMEOUT,
+) -> list[SearchResult]:
+    """Resolve Vertex grounding redirect URLs concurrently and deduplicate."""
+    redirect_urls = list(
+        dict.fromkeys(r.url for r in results if is_grounding_redirect_url(r.url))
+    )
+    if not redirect_urls:
+        return results
+
+    resolved_map: dict[str, str] = {}
+    workers = min(8, len(redirect_urls))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {
+            pool.submit(resolve_redirect_url, url, timeout): url
+            for url in redirect_urls
+        }
+        for future, orig in futures.items():
+            try:
+                resolved_map[orig] = future.result()
+            except Exception:  # noqa: BLE001 - best-effort fallback
+                resolved_map[orig] = orig
+
+    deduped: list[SearchResult] = []
+    seen: dict[str, SearchResult] = {}
+    for item in results:
+        canonical = resolved_map.get(item.url, item.url)
+        existing = seen.get(canonical)
+        if existing is None:
+            item.url = canonical
+            seen[canonical] = item
+            deduped.append(item)
+        elif not existing.title and item.title:
+            existing.title = item.title
+    return deduped
 
 
 def _endpoint(base_url: str) -> str:
@@ -275,6 +377,11 @@ class ResponsesProvider(Provider):
                 tool_type=self.tool_type,
             )
             parsed.model = _text(data.get("model")) or model
+            if parsed.results:
+                parsed.results = _resolve_result_urls(
+                    parsed.results,
+                    timeout=min(DEFAULT_REDIRECT_TIMEOUT, self.timeout),
+                )
             return parsed
         except urllib.error.HTTPError as exc:
             return ProviderResponse(

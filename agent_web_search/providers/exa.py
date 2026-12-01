@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 from ..errors import exception_error, http_error
 from ..models import ProviderResponse, SearchRequest, SearchResult
+from ..text import clean_snippet, max_snippet_chars
 from .base import Provider
 
 API_ENDPOINT = "https://api.exa.ai/search"
@@ -72,7 +73,7 @@ class ExaProvider(Provider):
                     SearchResult(
                         title=fields.get("title", ""),
                         url=url,
-                        description=" ".join(description)[:500],
+                        description=clean_snippet(" ".join(description)),
                         provider="exa",
                         published_at=fields.get("published") or None,
                         author=fields.get("author") or None,
@@ -147,7 +148,9 @@ class ExaProvider(Provider):
             # a second min() bound here was dead code.
             "numResults": max(1, request.max_results),
             "useAutoprompt": True,
-            "contents": {"highlights": True},
+            "contents": {
+                "highlights": {"maxCharacters": max_snippet_chars() + 150},
+            },
         }
         if request.time_range in {"d", "w", "m", "y"}:
             days = {"d": 1, "w": 7, "m": 30, "y": 365}[request.time_range]
@@ -170,9 +173,9 @@ class ExaProvider(Provider):
             if not isinstance(item, dict) or not item.get("url"):
                 continue
             highlights = item.get("highlights") or []
-            description = " ".join(
-                str(h).strip() for h in highlights if str(h).strip()
-            )[:500]
+            description = clean_snippet(
+                " ".join(str(h).strip() for h in highlights if str(h).strip())
+            )
             results.append(
                 SearchResult(
                     title=(item.get("title") or "").strip(),
