@@ -53,9 +53,7 @@ class ParallelProvider(Provider):
                 excerpts = []
             description = clean_snippet(
                 "\n\n".join(
-                    str(excerpt).strip()
-                    for excerpt in excerpts
-                    if str(excerpt).strip()
+                    str(excerpt).strip() for excerpt in excerpts if str(excerpt).strip()
                 )
             )
             results.append(

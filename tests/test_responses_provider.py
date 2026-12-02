@@ -544,7 +544,11 @@ def test_resolve_redirect_url_uses_head_then_get_and_falls_back():
         methods.append(req.get_method())
         if req.get_method() == "HEAD":
             raise urllib.error.HTTPError(
-                req.full_url, 405, "Method Not Allowed", {}, None  # type: ignore[arg-type]
+                req.full_url,
+                405,
+                "Method Not Allowed",
+                {},
+                None,  # type: ignore[arg-type]
             )
         raise urllib.error.HTTPError(
             req.full_url,

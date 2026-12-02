@@ -260,7 +260,7 @@ def test_parallel_maps_request_and_dense_excerpts(monkeypatch):
 
 
 def test_parallel_truncates_oversized_markdown_excerpts_cleanly():
-    huge = ("Paragraph one has details.\n\n\n\n" + " ".join(["benchmark"] * 120))
+    huge = "Paragraph one has details.\n\n\n\n" + " ".join(["benchmark"] * 120)
     parsed = ParallelProvider.parse(
         {
             "results": [
