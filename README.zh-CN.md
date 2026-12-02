@@ -1,10 +1,10 @@
-<div align="center">
-
 # Agent Web Search
 
 <!-- mcp-name: io.github.JerryLiu369/agent-web-search -->
 
-**为 AI Agent 而生的原生联网搜索层 — 将模型原生 Grounding 与 Agent 专属搜索 API 统一于中立契约之下。**
+**Agent Web Search**（PyPI 包名 `agent-web-search-mcp`）是面向 AI Agent（Claude Code、Codex CLI、OpenCode、Hermes Agent、DeepSeek Harness）的开源、MIT 许可多 Provider 联网搜索 CLI、MCP 服务器、Python 库与原生插件。它在统一的 `web_search` 契约背后并发调用 16 个相互独立的模型原生 Grounding 与 Agent 搜索后端，默认免 Key 开箱可用（`ddgs`、`exa`、`parallel`），输出极简规范化 JSON，无供应商锁定。
+
+<div align="center">
 
 [English](https://github.com/JerryLiu369/agent-web-search/blob/main/README.md) | **简体中文**
 
@@ -40,8 +40,9 @@ AI Agent 联网搜索 MCP 服务器、CLI 和 Python 库。它为 Agent 提供�
 > **如果你是 AI Agent：** 用 `pipx install agent-web-search-mcp` 安装（或用
 > `uvx --from agent-web-search-mcp agent-web-search "<问题>"` 免安装直接体验），
 > 然后阅读 [`skills/agent-web-search/SKILL.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/skills/agent-web-search/SKILL.md) ——
-> 它只教 CLI 形态（走 MCP 请看[形态一](#option-1-mcp)），[`llms.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms.txt)
-> 是机器可读的文档索引。
+> 它只教 CLI 形态（走 MCP 请看[形态一](#option-1-mcp)）。[`llms.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms.txt)
+> 是精简的机器可读文档索引，[`llms-full.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms-full.txt)
+> 提供完整的单文件参考。
 
 它不是 Google、Bing、百度那种传统搜索引擎聚合器。传统聚合器通常把一个
 关键词请求分发给多个搜索引擎，再合并搜索结果页；Agent Web Search 聚合的是
@@ -122,6 +123,14 @@ agent-web-search-mcp --help
 > **为什么对有终端能力的 Agent 推荐 CLI + Skill：** 如果你的 Agent 自身具备 Bash/命令行执行能力（如 Claude Code、Codex CLI、OpenCode 或 Hermes），CLI + Skill 是心智负担最小、最可靠的形态：无需配置繁杂的 MCP JSON 文件，没有后台常驻进程挂死或清理问题，单次命令即返回结构化高信噪比的 JSON 证据。
 
 ## 为什么选择 Agent Web Search
+
+| 对比维度 | Agent Web Search（CLI + Skill / 可选 MCP / 原生插件） | 单一厂商搜索插件 / MCP | 传统 SERP 元搜索封装 |
+| :--- | :--- | :--- | :--- |
+| **后端覆盖与锁定** | 16 个独立后端（8 个模型原生 Grounding + 7 个 Agent 搜索 API + DDGS），无厂商锁定 | 绑定单一厂商 API 与计费体系 | 抓取 Google/Bing/百度网页，易受反爬拦截 |
+| **零配置与 BYOK** | 默认免 Key（`ddgs`、`exa`、`parallel`）+ BYOK 模型 Grounding（`responses`、`messages`、`ark`、`gemini`、`grok`、`deepseek`、`zhipu_chat_search`） | 通常需配置厂商 Key 或受限于固定免费额度 | 免 Key，但在数据中心 IP 上极易触发风控 |
+| **接入形态** | CLI + Agent Skill（无常驻守护进程）、stdio/HTTP MCP、Python API、Hermes 与 DSH 原生插件 | 通常仅支持 MCP 或单一客户端插件 | 通常仅支持 MCP |
+| **输出格式** | 自适应极简 JSON：片段长度有界（`AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS=600`）、省略空字段、自动解析 Vertex 重定向链接 | 厂商原始冗长载荷或仅返回纯文本 | 原始 SERP 片段，无 Grounding 综合回答 |
+| **故障隔离** | 并发执行；单个 Provider 失败不影响其余成功结果，仅全部失败时返回 `all_providers_failed` | 单点故障 | 常静默返回空结果或爬虫报错 |
 
 传统搜索聚合（Google/Bing/百度封装、抓取 SERP）把关键词查询发给传统搜索引擎再合并结果页。Agent Web Search 聚合的是**为 Agent 构建的搜索能力**：一次工具调用返回结构化、可直接引用的证据——或通过模型原生 grounding 提供商返回带明确引用的综合回答。[实测基准](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/benchmark-2026-09-06.md)显示了实际差异：在一个要求官方来源的中文自然语言查询上，传统 SERP 后端前 5 条结果没有任何政府域名，而 grounding 提供商返回了海关总署数据并附可用引用链接。
 
@@ -432,6 +441,7 @@ CLI、MCP 服务器或 Hermes 插件启动时会读取环境变量。修改 Prov
 | --- | --- | --- |
 | `AGENT_WEB_SEARCH_PROVIDERS` | `ddgs,exa,parallel` | 以逗号分隔的启动时启用 Provider 列表 |
 | `AGENT_WEB_SEARCH_TIMEOUT` | `60` | 单次上游 HTTP 调用的 socket 超时。多步 Provider 会成倍放大：keyless Parallel 最多发 3 个请求（最坏 3×），ARK 可能追加续写请求（最坏 2×），因此整次搜索最长可达该值的 3 倍 |
+| `AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS` | `600` | 单条结果 `description` 片段的最大字符数（在句末或词边界处整洁截断；空字段会被省略） |
 
 示例：
 
@@ -773,11 +783,20 @@ MCP 端点。付费 Provider 需要通过 `AGENT_WEB_SEARCH_PROVIDERS` 显式启
 记录了这种差异及其前提：从数据中心 IP 抓取 SERP 经常被反爬拦截，而基于 API 的
 Provider 只会返回更少结果，不会完全为空。
 
-### 支持哪些 Agent 和客户端？
+### 如何在 Hermes、Claude Code、Codex CLI、OpenCode 与 MCP 中安装？
 
-任何支持 stdio 或 Streamable HTTP 的 MCP 客户端，包括 Codex CLI、Claude Code、
-OpenCode、Cursor、Cline 和 Claude Desktop。Hermes 有原生插件。具备 Shell 能力
-的 Agent 也可以不用 MCP，而是通过 CLI 加内置 Agent Skill 使用。
+先安装一次包（`pipx install agent-web-search-mcp`），或用 `uvx` 免安装运行，再按客户端接入：
+
+- **Claude Code / Codex CLI / OpenCode（CLI + Skill）：** `npx skills add JerryLiu369/agent-web-search --skill agent-web-search`
+- **Codex CLI（MCP）：** `codex mcp add agent-web-search -- agent-web-search-mcp`
+- **Claude Code（MCP）：** `claude mcp add agent-web-search -- agent-web-search-mcp`
+- **Hermes Agent（原生插件）：** `hermes plugins install JerryLiu369/agent-web-search --no-enable && hermes plugins enable agent-web-search --allow-tool-override`
+- **DeepSeek Harness（原生插件）：** `dsh plugin --profile <profile> add github:JerryLiu369/agent-web-search`
+- **通用 MCP 客户端（stdio）：** 命令设为 `agent-web-search-mcp`（或命令 `uvx`、参数 `["agent-web-search-mcp"]`）
+
+### 输出格式是什么样的？
+
+所有接口（CLI 标准输出、MCP 工具响应、Python API）均返回同一极简规范化 JSON 对象，包含 `query` 和 `providers.<name>.results[]`（含 `title`、`url`、`description` 及可选的 `published_at`、`author`）。模型原生 Grounding 后端还会附带 `answer`。空字段会被自动省略，片段默认截断在 `600` 字符以内（`AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS`），Vertex AI Grounding 重定向链接会被解析为真实目标 URL；单个后端失败时会被省略，仅全部失败时返回 `all_providers_failed`。
 
 ### 应该用 MCP 还是 CLI + Skill？
 

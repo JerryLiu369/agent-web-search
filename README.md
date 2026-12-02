@@ -1,10 +1,10 @@
-<div align="center">
-
 # Agent Web Search
 
 <!-- mcp-name: io.github.JerryLiu369/agent-web-search -->
 
-**Agent-native web search — model-native grounding and agent search APIs behind one provider-neutral contract.**
+**Agent Web Search** (`agent-web-search-mcp` on PyPI) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin for AI agents (Claude Code, Codex CLI, OpenCode, Hermes Agent, and DeepSeek Harness). It runs 16 independent model-native grounding and agent search backends concurrently behind one `web_search` contract, returning minimal normalized JSON with zero vendor lock-in and keyless defaults (`ddgs`, `exa`, `parallel`).
+
+<div align="center">
 
 **English** | [简体中文](https://github.com/JerryLiu369/agent-web-search/blob/main/README.zh-CN.md)
 
@@ -45,7 +45,8 @@ through a standard Agent Skill.
 > then read [`skills/agent-web-search/SKILL.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/skills/agent-web-search/SKILL.md) —
 > it teaches the CLI pathway only (for MCP setups, follow [Option 1](#option-1-mcp)
 > instead). [`llms.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms.txt)
-> is the machine-readable doc index.
+> is the concise machine-readable doc index, and [`llms-full.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms-full.txt)
+> provides the full single-file reference.
 
 This is not a Google/Bing/Baidu metasearch wrapper. Traditional search
 aggregation fans a keyword query out to conventional engines and merges their
@@ -118,7 +119,7 @@ agent-web-search-mcp --help
 
 | Integration | Client / Environment | Setup |
 | :--- | :--- | :--- |
-| **CLI + Skill** *(Recommended)* | Terminal agents (Claude Code, Codex, OpenCode, Hermes) | `npx skills add JerryLiu369/agent-web-search --skill agent-web-search` ([Details](#option-2-cli--agent-skill)) |
+| **CLI + Skill** *(Recommended)* | Terminal agents (Claude Code, Codex, OpenCode, Hermes) | `npx skills add JerryLiu369/agent-web-search --skill agent-web-search` ([Details](#agent-skill)) |
 | **MCP (Stdio)** | Codex CLI, Claude Code, Cursor, Cline, Roo Code | `codex mcp add agent-web-search -- agent-web-search-mcp` ([Details](#option-1-mcp)) |
 | **DSH Plugin** | DeepSeek Harness (desktop & web) | `dsh plugin --profile desktop add github:JerryLiu369/agent-web-search` ([Details](#native-deepseek-harness-plugin)) |
 | **Hermes Plugin** | Hermes Agent | `hermes plugins install JerryLiu369/agent-web-search` ([Details](#native-hermes-plugin)) |
@@ -127,6 +128,14 @@ agent-web-search-mcp --help
 > **Why CLI + Skill is recommended for shell-capable agents:** If your agent already has terminal/bash execution capabilities (like Claude Code, Codex CLI, OpenCode, or Hermes), the CLI + Skill pathway offers the lowest friction and highest reliability. No MCP JSON configuration to debug, no background transport lifecycle to manage, and clean stdout JSON output taught through a standard Skill.
 
 ## Why Agent Web Search
+
+| Dimension | Agent Web Search (CLI + Skill / Optional MCP / Plugin) | Single-Vendor Search Plugin / MCP | Traditional SERP Metasearch Wrapper |
+| :--- | :--- | :--- | :--- |
+| **Backends & lock-in** | 16 independent backends (8 model-native grounding + 7 agent search APIs + DDGS); zero vendor lock-in | Locked to 1 vendor API and pricing tier | Scrapes Google/Bing/Baidu HTML pages; fragile to bot walls |
+| **Zero-config vs BYOK** | Keyless defaults (`ddgs`, `exa`, `parallel`) + BYOK grounding (`responses`, `messages`, `ark`, `gemini`, `grok`, `deepseek`, `zhipu_chat_search`) | Requires vendor key or fixed free tier | Keyless, but frequently blocked on datacenter IPs |
+| **Integration surface** | CLI + Agent Skill (no daemon), stdio/HTTP MCP, Python API, native Hermes & DSH plugins | Usually MCP-only or single-client plugin | Usually MCP-only |
+| **Output format** | Adaptive minimal JSON: bounded snippets (`AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS=600`), empty fields omitted, Vertex redirect URLs resolved | Vendor-specific verbose payload or prose-only | Raw SERP snippets without grounding answers |
+| **Failure isolation** | Concurrent execution; failed providers omitted, `all_providers_failed` only if every enabled provider fails | Single point of failure | Often returns empty results or scraper errors |
 
 Traditional search aggregation (Google/Bing/Baidu wrappers, scraped SERPs)
 sends a keyword query to conventional engines and merges result pages. Agent
@@ -475,6 +484,7 @@ See [.env.example](https://github.com/JerryLiu369/agent-web-search/blob/main/.en
 | --- | --- | --- |
 | `AGENT_WEB_SEARCH_PROVIDERS` | `ddgs,exa,parallel` | Comma-separated startup-enabled provider set |
 | `AGENT_WEB_SEARCH_TIMEOUT` | `60` | Socket timeout for a single upstream HTTP call. Multi-step providers multiply it: keyless Parallel makes up to 3 calls (worst case 3×), ARK may append a continuation call (worst case 2×), so the whole search can take up to `3 ×` this value |
+| `AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS` | `600` | Maximum character length for each result's `description` snippet (truncated cleanly on sentence or word boundaries; empty fields are omitted) |
 
 Example:
 
@@ -889,12 +899,20 @@ documents the difference, including its caveats: SERP scraping from a
 datacenter IP was frequently bot-walled, while API-backed providers degraded to
 fewer rows instead of none.
 
-### Which agents and clients does it work with?
+### How do I install it across Hermes, Claude Code, Codex CLI, OpenCode, and MCP?
 
-Any MCP client that supports stdio or Streamable HTTP, including Codex CLI,
-Claude Code, OpenCode, Cursor, Cline, and Claude Desktop. Hermes has a native
-plugin. Shell-capable agents can use the CLI with the included Agent Skill
-instead of MCP.
+Install the package once (`pipx install agent-web-search-mcp`), or run zero-install via `uvx`, then connect your client:
+
+- **Claude Code / Codex CLI / OpenCode (CLI + Skill):** `npx skills add JerryLiu369/agent-web-search --skill agent-web-search`
+- **Codex CLI (MCP):** `codex mcp add agent-web-search -- agent-web-search-mcp`
+- **Claude Code (MCP):** `claude mcp add agent-web-search -- agent-web-search-mcp`
+- **Hermes Agent (native plugin):** `hermes plugins install JerryLiu369/agent-web-search --no-enable && hermes plugins enable agent-web-search --allow-tool-override`
+- **DeepSeek Harness (native plugin):** `dsh plugin --profile <profile> add github:JerryLiu369/agent-web-search`
+- **Generic MCP client (stdio):** command `agent-web-search-mcp` (or `uvx` with `["agent-web-search-mcp"]`)
+
+### What is the output format?
+
+Every interface (CLI stdout, MCP tool response, Python API) returns the same minimal normalized JSON object with `query` and `providers.<name>.results[]` (containing `title`, `url`, `description`, plus optional `published_at` and `author`). Model-native grounding providers may also include `answer`. Empty fields are omitted, snippets are bounded to `600` characters by default (`AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS`), Vertex AI grounding redirect URLs are resolved to their target URLs, and failed providers are omitted unless all fail (`all_providers_failed`).
 
 ### Should I use the MCP server or the CLI + Skill?
 
