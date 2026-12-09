@@ -1,13 +1,13 @@
 # Agent Web Search — Full Reference (v0.8.3)
 
-> **Agent Web Search** (`agent-web-search-mcp` on PyPI, MCP Registry ID `io.github.JerryLiu369/agent-web-search`) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin for AI agents. It runs 16 independent model-native search grounding providers and agent search APIs concurrently behind one `web_search` contract and returns minimal normalized JSON. Default providers (`ddgs`, `exa`, `parallel`) require no API key.
+> **Agent Web Search** (`agent-web-search-mcp` on PyPI, MCP Registry ID `io.github.JerryLiu369/agent-web-search`) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin for AI agents. It runs 17 independent model-native search grounding providers and agent search APIs concurrently behind one `web_search` contract and returns minimal normalized JSON. Default providers (`ddgs`, `exa`, `parallel`) require no API key.
 
 ---
 
 ## 1. Core Architecture & Design Principles
 
 - **Agent-native query model:** Built for complete natural-language questions (1–4,000 characters), not fragmented SERP keywords.
-- **Zero vendor lock-in:** Switch or combine any subset of 16 independent backends via `AGENT_WEB_SEARCH_PROVIDERS`.
+- **Zero vendor lock-in:** Switch or combine any subset of 17 independent backends via `AGENT_WEB_SEARCH_PROVIDERS`.
 - **Concurrent & failure-isolated:** Enabled providers execute concurrently. Partial provider failures are omitted from `providers` in the response; `error.code == "all_providers_failed"` is returned only when every enabled provider fails.
 - **Minimal normalized JSON (v0.8.3):**
   - Empty fields (`title`, `url`, `description`, `published_at`, `author`, `answer`) are omitted.
@@ -77,7 +77,7 @@ pipx install agent-web-search-mcp
 
 ---
 
-## 3. Supported Providers (16 Total)
+## 3. Supported Providers (17 Total)
 
 Default startup set (`AGENT_WEB_SEARCH_PROVIDERS`): `ddgs,exa,parallel` (all keyless).
 
@@ -98,12 +98,13 @@ Default startup set (`AGENT_WEB_SEARCH_PROVIDERS`): `ddgs,exa,parallel` (all key
 | `responses` | Generic OpenAI Responses API gateway | `AGENT_WEB_SEARCH_RESPONSES_API_KEY` (or `OPENAI_API_KEY`) | No | Local dedup + cap | Prompt constraint |
 | `zhipu_chat_search` | Zhipu GLM Chat Completions web search | `ZHIPU_CHAT_SEARCH_API_KEY` | No | Native `count` + local cap | Native recency filter |
 
-### Agent Search API Providers (7)
+### Agent Search API Providers (8)
 | ID | Backend / Surface | Auth Env Var | Default | `max_results` | `time_range` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `exa` | Exa Semantic Search API / free MCP fallback | Optional `EXA_API_KEY` | Yes | Native result count | Native publish date |
 | `parallel` | Parallel Search API / free MCP fallback | Optional `PARALLEL_API_KEY` | Yes | REST: native; MCP: local cap | Ignored |
 | `brave` | Brave Search API | `BRAVE_SEARCH_API_KEY` | No | Native `count` | Native `freshness` |
+| `context` | Context Search API; keyed Highlights | `CONTEXT_DEV_API_KEY` (optional personal trial) | No | Native `numResults` | Native freshness |
 | `perplexity` | Perplexity Search API | `PERPLEXITY_API_KEY` | No | Native `max_results` | Native recency filter |
 | `tavily` | Tavily Agent Search API | `TAVILY_API_KEY` | No | Native `max_results` | Native `time_range` |
 | `you` | You.com unified web & news Search API | `YDC_API_KEY` | No | Native `count`, combined cap | Native `freshness` |
@@ -194,6 +195,7 @@ Invalid CLI arguments exit with status `2` (or `invalid_arguments` error code on
 - `zhipu_web_search`: `ZHIPU_WEB_SEARCH_API_KEY`, `AGENT_WEB_SEARCH_ZHIPU_WEB_SEARCH_BASE_URL`.
 - `exa`: `EXA_API_KEY`, `EXA_MCP_URL`, `AGENT_WEB_SEARCH_EXA_ENDPOINT`.
 - `parallel`: `PARALLEL_API_KEY`, `AGENT_WEB_SEARCH_PARALLEL_ENDPOINT`, `AGENT_WEB_SEARCH_PARALLEL_MCP_URL`.
+- `context`: `CONTEXT_DEV_API_KEY`, `AGENT_WEB_SEARCH_CONTEXT_ENDPOINT`. Explicit opt-in; keyed Highlights default, production/DSH needs a key. Personal CLI/stdio keyless trials return labelled descriptions and fail without retry on refusal. Queries: 1–500 characters.
 
 ---
 

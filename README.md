@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.JerryLiu369/agent-web-search -->
 
-**Agent Web Search** (`agent-web-search-mcp` on PyPI) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin for AI agents (Claude Code, Codex CLI, OpenCode, Hermes Agent, and DeepSeek Harness). It runs 16 independent model-native grounding and agent search backends concurrently behind one `web_search` contract, returning minimal normalized JSON with zero vendor lock-in and keyless defaults (`ddgs`, `exa`, `parallel`).
+**Agent Web Search** (`agent-web-search-mcp` on PyPI) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin for AI agents (Claude Code, Codex CLI, OpenCode, Hermes Agent, and DeepSeek Harness). It runs 17 independent model-native grounding and agent search backends concurrently behind one `web_search` contract, returning minimal normalized JSON with zero vendor lock-in and keyless defaults (`ddgs`, `exa`, `parallel`).
 
 <div align="center">
 
@@ -131,7 +131,7 @@ agent-web-search-mcp --help
 
 | Dimension | Agent Web Search (CLI + Skill / Optional MCP / Plugin) | Single-Vendor Search Plugin / MCP | Traditional SERP Metasearch Wrapper |
 | :--- | :--- | :--- | :--- |
-| **Backends & lock-in** | 16 independent backends (8 model-native grounding + 7 agent search APIs + DDGS); zero vendor lock-in | Locked to 1 vendor API and pricing tier | Scrapes Google/Bing/Baidu HTML pages; fragile to bot walls |
+| **Backends & lock-in** | 17 independent backends (8 model-native grounding + 8 agent search APIs + DDGS); zero vendor lock-in | Locked to 1 vendor API and pricing tier | Scrapes Google/Bing/Baidu HTML pages; fragile to bot walls |
 | **Zero-config vs BYOK** | Keyless defaults (`ddgs`, `exa`, `parallel`) + BYOK grounding (`responses`, `messages`, `ark`, `gemini`, `grok`, `deepseek`, `zhipu_chat_search`) | Requires vendor key or fixed free tier | Keyless, but frequently blocked on datacenter IPs |
 | **Integration surface** | CLI + Agent Skill (no daemon), stdio/HTTP MCP, Python API, native Hermes & DSH plugins | Usually MCP-only or single-client plugin | Usually MCP-only |
 | **Output format** | Adaptive minimal JSON: bounded snippets (`AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS=600`), empty fields omitted, Vertex redirect URLs resolved | Vendor-specific verbose payload or prose-only | Raw SERP snippets without grounding answers |
@@ -211,6 +211,7 @@ metadata rather than a conventional search-page experience.
 | **Exa** | [Exa](https://exa.ai) | Semantic Search API or free MCP fallback | **Free without key** · optional `EXA_API_KEY` | Yes |
 | **Parallel** | [Parallel](https://parallel.ai) | Context-oriented search API or free MCP | **Free without key** · optional `PARALLEL_API_KEY` | Yes |
 | **Brave** | [Brave Search](https://brave.com/search/api/) | Structured Web Search API | `BRAVE_SEARCH_API_KEY` | No |
+| **Context** | [Context](https://context.dev) | Search descriptions; keyed query-relevant Highlights | `CONTEXT_DEV_API_KEY` (optional for personal trials) | No |
 | **Perplexity** | [Perplexity API](https://www.perplexity.ai/api-platform) | Native structured Search API | `PERPLEXITY_API_KEY` | No |
 | **Tavily** | [Tavily](https://tavily.com) | Agent-oriented Search API | `TAVILY_API_KEY` | No |
 | **You.com** | [You.com API](https://you.com/platform/api) | Unified web and news Search API | `YDC_API_KEY` | No |
@@ -607,6 +608,21 @@ required to use Agent Web Search.
 | `BRAVE_SEARCH_API_KEY` | Yes | Brave Web Search API credential |
 
 Add `brave` to `AGENT_WEB_SEARCH_PROVIDERS` after providing the key.
+
+#### Context
+
+Set `AGENT_WEB_SEARCH_PROVIDERS=context` to select Context through CLI, MCP,
+Hermes, or Python. `CONTEXT_DEV_API_KEY` enables query-relevant Highlights by
+default. Configure a key for production/server traffic and the DSH plugin.
+Without a key, personal CLI or stdio sessions can try basic searches;
+snippets are labelled `Description:` rather than Highlights. Keyless access is
+rate limited and never billed; a refused request
+fails without retrying. Keyed usage is subject to your Context plan.
+
+Queries must contain 1–500 characters; searches map `time_range` to native
+freshness. `AGENT_WEB_SEARCH_CONTEXT_ENDPOINT` optionally overrides the API
+endpoint. In DSH, enable the disabled Context row and configure its credential.
+See [keyless limits](https://docs.context.dev/keyless.md).
 
 #### 6. Gemini
 

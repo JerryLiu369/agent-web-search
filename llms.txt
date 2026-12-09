@@ -1,6 +1,6 @@
 # Agent Web Search
 
-> Agent Web Search (PyPI: `agent-web-search-mcp`, v0.8.3) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin (Hermes Agent, DeepSeek Harness) for AI agents. It exposes one `web_search` contract across 16 independent model-native search grounding providers and agent search APIs, returning minimal normalized JSON with keyless defaults (`ddgs`, `exa`, `parallel`).
+> Agent Web Search (PyPI: `agent-web-search-mcp`, v0.8.3) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin (Hermes Agent, DeepSeek Harness) for AI agents. It exposes one `web_search` contract across 17 independent model-native search grounding providers and agent search APIs, returning minimal normalized JSON with keyless defaults (`ddgs`, `exa`, `parallel`).
 
 Key facts:
 
@@ -9,7 +9,7 @@ Key facts:
 - Tool arguments: `query` (natural-language question, 1-4,000 characters), optional `max_results` (1-20, default 5), `time_range` (`d`, `w`, `m`, `y`), `providers` (narrow startup-enabled set), and `grok_search_mode` (`web_search`, `x_search`, `both`) when Grok is enabled.
 - Minimal JSON response (v0.8.3): `query` and `providers.<name>.results[]` (`title`, `url`, `description`, optional `published_at`, `author`); model-backed providers may include `answer`. Empty fields are omitted, `description` snippets are bounded to `AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS` (default `600`) at sentence/word boundaries, and Vertex AI grounding redirect URLs are resolved. Total failure returns `error.code == "all_providers_failed"`.
 - Model-native grounding providers (8): `ark` (Volcengine Doubao), `codex_alpha` (experimental), `deepseek`, `gemini`, `grok`, `messages` (generic Anthropic Messages API), `responses` (generic OpenAI Responses API), `zhipu_chat_search`.
-- Agent search providers (7): `brave`, `exa`, `parallel`, `perplexity`, `tavily`, `you`, `zhipu_web_search`.
+- Agent search providers (8): `brave`, `context`, `exa`, `parallel`, `perplexity`, `tavily`, `you`, `zhipu_web_search`.
 - Conventional search fallback (1): `ddgs` (DuckDuckGo).
 - Clients: Claude Code, Codex CLI, OpenCode, Cursor, Cline, Roo Code, Claude Desktop, Hermes Agent, DeepSeek Harness (DSH).
 

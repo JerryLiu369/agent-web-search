@@ -88,6 +88,17 @@ function view(registration, injected, tab, snapshot) {
   } finally { React.useState = original }
 }
 
+test('the Context settings row is optional, keyed, and follows Brave', () => {
+  const { registrations, injected } = mounted(undefined, { providers: [] })
+  const section = registrations.find(item => item.definition.name === 'settings.section')
+  const sources = view(section, injected, 'sources', injected.hooks.agentWebSearch.getSnapshot())
+  const rows = all(sources).filter(node => node.type?.name === 'UpstreamRow')
+  const context = rows.find(node => node.props.entry.kind === 'context')
+  assert.ok(context)
+  assert.equal(context.props.entry.enabled, false)
+  assert.ok(rows.indexOf(context) > rows.findIndex(node => node.props.entry.kind === 'brave'))
+})
+
 test('retired sources disappear from the queue and the sources tab', async () => {
   const { registrations, injected } = mounted()
   const section = registrations.find(item => item.definition.name === 'settings.section')

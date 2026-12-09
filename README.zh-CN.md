@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.JerryLiu369/agent-web-search -->
 
-**Agent Web Search**（PyPI 包名 `agent-web-search-mcp`）是面向 AI Agent（Claude Code、Codex CLI、OpenCode、Hermes Agent、DeepSeek Harness）的开源、MIT 许可多 Provider 联网搜索 CLI、MCP 服务器、Python 库与原生插件。它在统一的 `web_search` 契约背后并发调用 16 个相互独立的模型原生 Grounding 与 Agent 搜索后端，默认免 Key 开箱可用（`ddgs`、`exa`、`parallel`），输出极简规范化 JSON，无供应商锁定。
+**Agent Web Search**（PyPI 包名 `agent-web-search-mcp`）是面向 AI Agent（Claude Code、Codex CLI、OpenCode、Hermes Agent、DeepSeek Harness）的开源、MIT 许可多 Provider 联网搜索 CLI、MCP 服务器、Python 库与原生插件。它在统一的 `web_search` 契约背后并发调用 17 个相互独立的模型原生 Grounding 与 Agent 搜索后端，默认免 Key 开箱可用（`ddgs`、`exa`、`parallel`），输出极简规范化 JSON，无供应商锁定。
 
 <div align="center">
 
@@ -126,7 +126,7 @@ agent-web-search-mcp --help
 
 | 对比维度 | Agent Web Search（CLI + Skill / 可选 MCP / 原生插件） | 单一厂商搜索插件 / MCP | 传统 SERP 元搜索封装 |
 | :--- | :--- | :--- | :--- |
-| **后端覆盖与锁定** | 16 个独立后端（8 个模型原生 Grounding + 7 个 Agent 搜索 API + DDGS），无厂商锁定 | 绑定单一厂商 API 与计费体系 | 抓取 Google/Bing/百度网页，易受反爬拦截 |
+| **后端覆盖与锁定** | 17 个独立后端（8 个模型原生 Grounding + 8 个 Agent 搜索 API + DDGS），无厂商锁定 | 绑定单一厂商 API 与计费体系 | 抓取 Google/Bing/百度网页，易受反爬拦截 |
 | **零配置与 BYOK** | 默认免 Key（`ddgs`、`exa`、`parallel`）+ BYOK 模型 Grounding（`responses`、`messages`、`ark`、`gemini`、`grok`、`deepseek`、`zhipu_chat_search`） | 通常需配置厂商 Key 或受限于固定免费额度 | 免 Key，但在数据中心 IP 上极易触发风控 |
 | **接入形态** | CLI + Agent Skill（无常驻守护进程）、stdio/HTTP MCP、Python API、Hermes 与 DSH 原生插件 | 通常仅支持 MCP 或单一客户端插件 | 通常仅支持 MCP |
 | **输出格式** | 自适应极简 JSON：片段长度有界（`AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS=600`）、省略空字段、自动解析 Vertex 重定向链接 | 厂商原始冗长载荷或仅返回纯文本 | 原始 SERP 片段，无 Grounding 综合回答 |
@@ -183,6 +183,7 @@ agent-web-search-mcp --help
 | **Exa** | [Exa](https://exa.ai) | 语义 Search API 或免费 MCP 后端 | **无 Key 免费** · 可选 `EXA_API_KEY` | 是 |
 | **Parallel** | [Parallel](https://parallel.ai) | 面向上下文的搜索 API 或免费 MCP | **无 Key 免费** · 可选 `PARALLEL_API_KEY` | 是 |
 | **Brave** | [Brave Search](https://brave.com/search/api/) | 结构化 Web Search API | `BRAVE_SEARCH_API_KEY` | 否 |
+| **Context** | [Context](https://context.dev) | 搜索摘要；配置 Key 后默认使用查询相关 Highlights | `CONTEXT_DEV_API_KEY`（个人试用可省略） | 否 |
 | **Perplexity** | [Perplexity API](https://www.perplexity.ai/api-platform) | 原生结构化 Search API | `PERPLEXITY_API_KEY` | 否 |
 | **Tavily** | [Tavily](https://tavily.com) | 面向 Agent 的 Search API | `TAVILY_API_KEY` | 否 |
 | **You.com** | [You.com API](https://you.com/platform/api) | 统一网页与新闻 Search API | `YDC_API_KEY` | 否 |
@@ -546,6 +547,14 @@ Parallel 默认启用，Key 为可选项。
 | `BRAVE_SEARCH_API_KEY` | 是 | Brave Web Search API 凭据 |
 
 配置 Key 后，将 `brave` 加入 `AGENT_WEB_SEARCH_PROVIDERS`。
+
+Context 使用 `AGENT_WEB_SEARCH_PROVIDERS=context` 启用；配置
+`CONTEXT_DEV_API_KEY` 后默认请求 Highlights，并支持原生时间过滤。
+生产服务和 DSH 插件请配置 Key。个人 CLI 或 stdio 会话可免 Key 试用基础搜索，
+摘要标注为 `Description:`；免 Key 请求限流且
+不计费，拒绝后不自动重试。查询长度为 1–500 字符，可通过
+`AGENT_WEB_SEARCH_CONTEXT_ENDPOINT` 覆盖端点。详见
+[免 Key 限制](https://docs.context.dev/keyless.md)。
 
 #### 6. Gemini
 

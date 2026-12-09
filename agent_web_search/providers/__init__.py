@@ -1,6 +1,7 @@
 from .ark import ArkProvider
 from .brave import BraveProvider
 from .codex_alpha import CodexAlphaProvider
+from .context import ContextProvider
 from .ddgs import DDGSProvider
 from .deepseek import DeepSeekProvider
 from .exa import ExaProvider
@@ -19,6 +20,7 @@ __all__ = [
     "ArkProvider",
     "BraveProvider",
     "CodexAlphaProvider",
+    "ContextProvider",
     "DDGSProvider",
     "DeepSeekProvider",
     "ExaProvider",
