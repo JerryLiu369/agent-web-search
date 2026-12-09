@@ -81,6 +81,29 @@ function replyToCalls(payload, calls) {
   }
 }
 
+test('Context uses its own server-side credential and endpoint without inheriting keys', async () => {
+  const environments = []
+  const calls = []
+  const bridge = new PythonSearchBridge({
+    spawn: (command, args, options) => {
+      environments.push(options.env)
+      return spawnFor(replyToCalls({ providers: { context: { results: [] } } }, calls), {})(command, args, options)
+    },
+    env: { PATH: '/bin', CONTEXT_DEV_API_KEY: 'inherited-private-key' }, lineMode: true,
+  })
+  for (const credential of ['synthetic-context-key', '']) {
+    await bridge.search({
+      query: 'Research', maxResults: 2, providers: ['context'],
+      entries: [{ kind: 'context', credentialRef: 'CONTEXT_DEV_API_KEY', baseURL: 'https://example.org/search' }],
+      resolveValue: async () => credential, timeoutMs: 1000,
+    })
+  }
+  assert.equal(environments[0].CONTEXT_DEV_API_KEY, 'synthetic-context-key')
+  assert.equal(environments[0].AGENT_WEB_SEARCH_CONTEXT_ENDPOINT, 'https://example.org/search')
+  assert.equal(environments[1].CONTEXT_DEV_API_KEY, undefined)
+  assert.ok(!JSON.stringify(calls).includes('synthetic-context-key'))
+})
+
 test('bridge calls only web_search, propagates maxResults, preserves the native payload, and cleans up', async () => {
   const state = {}
   const calls = []

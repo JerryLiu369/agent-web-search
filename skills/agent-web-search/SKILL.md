@@ -51,7 +51,10 @@ registered at startup. The current Provider IDs are:
   `responses` (`AGENT_WEB_SEARCH_RESPONSES_API_KEY` plus
   `AGENT_WEB_SEARCH_RESPONSES_BASE_URL`),
   and `zhipu_chat_search` (`ZHIPU_CHAT_SEARCH_API_KEY`).
-- **Agent search:** `brave` (`BRAVE_SEARCH_API_KEY`), `exa` (`EXA_API_KEY`
+- **Agent search:** `brave` (`BRAVE_SEARCH_API_KEY`), `context`
+  (`CONTEXT_DEV_API_KEY`: keyed Highlights by default; optional for personal
+  keyless trials with labelled descriptions;
+  required for production; queries limited to 500 characters), `exa` (`EXA_API_KEY`
   or its configured free MCP endpoint), `parallel` (`PARALLEL_API_KEY` or
   its configured free MCP endpoint), `perplexity` (`PERPLEXITY_API_KEY`),
   `tavily` (`TAVILY_API_KEY`), `you` (`YDC_API_KEY`), and

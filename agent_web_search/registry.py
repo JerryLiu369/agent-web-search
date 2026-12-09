@@ -7,6 +7,7 @@ from .providers import (
     ArkProvider,
     BraveProvider,
     CodexAlphaProvider,
+    ContextProvider,
     DDGSProvider,
     DeepSeekProvider,
     ExaProvider,
@@ -46,6 +47,9 @@ PROVIDER_SPECS = {
         CodexAlphaProvider,
         "Experimental Codex Alpha Search gateway",
         "AGENT_WEB_SEARCH_CODEX_ALPHA_API_KEY",
+    ),
+    "context": ProviderSpec(
+        ContextProvider, "Context web search", "CONTEXT_DEV_API_KEY"
     ),
     "ddgs": ProviderSpec(DDGSProvider, "DuckDuckGo web search"),
     "deepseek": ProviderSpec(

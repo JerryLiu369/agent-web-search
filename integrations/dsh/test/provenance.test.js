@@ -81,7 +81,7 @@ test('missing and malformed core or result fields are rejected', () => {
     { query: 42, providers: {} },
     { query: 'q', providers: { ddgs: {} } },
     { query: 'q', providers: { ddgs: { results: [{}] } } },
-    { query: 'q', providers: { ddgs: { results: [{ title: 'T', url: 'https://example.org/a' }] } } },
+    { query: 'q', providers: { ddgs: { results: [{ title: 'T', url: 'https://example.org/a', description: 42 }] } } },
     { query: 'q', providers: { ddgs: { results: [{ title: 'T', url: 42, description: 'D' }] } } },
     { query: 'q', providers: { ddgs: { results: [{ title: 'T', url: 'https://example.org/a', description: 'D', published_at: 42 }] } } },
     { query: 'q', providers: { ddgs: { results: [{ title: 'T', url: 'https://example.org/a', description: 'D', author: 42 }] } } },

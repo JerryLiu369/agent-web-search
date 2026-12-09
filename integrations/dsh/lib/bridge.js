@@ -10,6 +10,7 @@ const CREDENTIAL_ENV = {
   ark: 'ARK_API_KEY',
   brave: 'BRAVE_SEARCH_API_KEY',
   codex_alpha: 'AGENT_WEB_SEARCH_CODEX_ALPHA_API_KEY',
+  context: 'CONTEXT_DEV_API_KEY',
   deepseek: 'DEEPSEEK_API_KEY',
   exa: 'EXA_API_KEY',
   gemini: 'GEMINI_API_KEY',
@@ -32,6 +33,7 @@ const ENDPOINT_ENV = {
   ark: 'AGENT_WEB_SEARCH_ARK_ENDPOINT',
   brave: 'AGENT_WEB_SEARCH_BRAVE_ENDPOINT',
   codex_alpha: 'AGENT_WEB_SEARCH_CODEX_ALPHA_ENDPOINT',
+  context: 'AGENT_WEB_SEARCH_CONTEXT_ENDPOINT',
   ddgs: 'AGENT_WEB_SEARCH_DDGS_ENDPOINT',
   exa: 'EXA_MCP_URL',
   gemini: 'AGENT_WEB_SEARCH_GEMINI_ENDPOINT',
@@ -199,18 +201,18 @@ function mapProviderPayload(payload, expectedProvider) {
     // and keep failing loudly.
     for (const row of value.results) {
       if (!isPlainObject(row)
-        || typeof row.title !== 'string'
+        || (row.title !== undefined && typeof row.title !== 'string')
         || typeof row.url !== 'string'
-        || typeof row.description !== 'string'
+        || (row.description !== undefined && typeof row.description !== 'string')
         || (row.published_at !== undefined && typeof row.published_at !== 'string')
         || (row.author !== undefined && typeof row.author !== 'string')) {
         throw providerError('MCP result contained an invalid search result', 'malformed_result')
       }
       if (!isSafeSourceUrl(row.url)) continue
       results.push({
-        title: row.title,
+        title: row.title ?? '',
         url: row.url,
-        description: row.description,
+        description: row.description ?? '',
         ...(row.published_at !== undefined ? { published_at: row.published_at } : {}),
         ...(row.author !== undefined ? { author: row.author } : {}),
       })

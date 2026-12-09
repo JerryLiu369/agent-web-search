@@ -16,6 +16,7 @@ export const PROVIDER_KINDS = [
   'parallel',
   'ddgs',
   'brave',
+  'context',
   'tavily',
   'perplexity',
   'you',
@@ -36,6 +37,7 @@ export const KIND_LABEL = {
   parallel: 'Parallel',
   ddgs: 'DuckDuckGo',
   brave: 'Brave Search',
+  context: 'Context',
   tavily: 'Tavily',
   perplexity: 'Perplexity',
   you: 'You.com',
@@ -62,6 +64,7 @@ export const KIND_CREDENTIAL_REF = {
   parallel: 'PARALLEL_API_KEY',
   ddgs: null,
   brave: 'BRAVE_SEARCH_API_KEY',
+  context: 'CONTEXT_DEV_API_KEY',
   tavily: 'TAVILY_API_KEY',
   perplexity: 'PERPLEXITY_API_KEY',
   you: 'YDC_API_KEY',
@@ -94,6 +97,7 @@ export const KIND_DEFAULT_BASE_URL = {
   exa: 'https://mcp.exa.ai/mcp',
   parallel: 'https://search.parallel.ai/mcp',
   brave: 'https://api.search.brave.com/res/v1/web/search',
+  context: 'https://api.context.dev/v1/web/search',
   tavily: 'https://api.tavily.com/search',
   perplexity: 'https://api.perplexity.ai/search',
   you: 'https://ydc-index.io/v1/search',
@@ -150,7 +154,7 @@ export const KIND_DEFAULT_MODELS = {
  * Only the three keyless upstreams ship ENABLED. Everything else is present but
  * off, and that asymmetry is deliberate: an enabled upstream with no key fails
  * its attempt on every search, so a queue that ships them on makes "enabled"
- * mean "will probably fail" and the Settings page would advertise sixteen rows
+ * mean "will probably fail" and the Settings page would advertise seventeen rows
  * as on while none of them can serve. Turning one on is one click once its
  * credential is set — the card keeps every kind listed even when the section
  * omits it.
@@ -165,6 +169,7 @@ export const DEFAULT_QUEUE = [
   { kind: 'parallel', enabled: true, baseURL: '' },
   { kind: 'ddgs', enabled: true, baseURL: '' },
   { kind: 'brave', enabled: false, baseURL: '' },
+  { kind: 'context', enabled: false, baseURL: '' },
   { kind: 'tavily', enabled: false, baseURL: '' },
   { kind: 'perplexity', enabled: false, baseURL: '' },
   { kind: 'you', enabled: false, baseURL: '' },
