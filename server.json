@@ -8,13 +8,13 @@
     "url": "https://github.com/JerryLiu369/agent-web-search",
     "source": "github"
   },
-  "version": "0.8.3",
+  "version": "0.9.0",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "agent-web-search-mcp",
-      "version": "0.8.3",
+      "version": "0.9.0",
       "transport": {
         "type": "stdio"
       },
@@ -82,6 +82,12 @@
         {
           "name": "BRAVE_SEARCH_API_KEY",
           "description": "Brave Search API key",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "CONTEXT_DEV_API_KEY",
+          "description": "Optional Context Search API key (enables query-relevant Highlights)",
           "isRequired": false,
           "isSecret": true
         },
