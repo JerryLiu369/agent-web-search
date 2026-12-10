@@ -1,10 +1,13 @@
-# Agent Web Search
-
 <!-- mcp-name: io.github.JerryLiu369/agent-web-search -->
 
-**Agent Web Search**（PyPI 包名 `agent-web-search-mcp`）是一款开源、MIT 许可的 AI Agent 多后端联网搜索 CLI、MCP 服务器、Python 库与原生插件。它在统一的 `web_search` 契约背后并发调度 **17 个独立的模型原生 Grounding 与搜索后端**，默认免 Key 开箱可用（`ddgs`、`exa`、`parallel`），输出极简规范化 JSON，零厂商锁定。
-
 <div align="center">
+
+<h1>Agent Web Search</h1>
+
+<p>
+  <strong>面向 AI Agent 的多后端联网搜索 CLI、MCP 服务器、Python 库与原生插件。</strong><br>
+  统一 <code>web_search</code> 契约并发调度 17 个独立 Grounding 与搜索后端，零厂商锁定，默认免 Key 开箱可用（<code>ddgs</code>、<code>exa</code>、<code>parallel</code>）。
+</p>
 
 [English](https://github.com/JerryLiu369/agent-web-search/blob/main/README.md) | **简体中文**
 

@@ -1,10 +1,13 @@
-# Agent Web Search
-
 <!-- mcp-name: io.github.JerryLiu369/agent-web-search -->
 
-**Agent Web Search** (`agent-web-search-mcp` on PyPI) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native agent plugin. It runs **17 independent model-native grounding and search backends** concurrently behind one unified `web_search` contract, returning minimal normalized JSON with zero vendor lock-in and keyless defaults (`ddgs`, `exa`, `parallel`).
-
 <div align="center">
+
+<h1>Agent Web Search</h1>
+
+<p>
+  <strong>Multi-provider web search CLI, MCP server, Python library, and native agent plugin.</strong><br>
+  17 independent model-native grounding &amp; search backends behind one unified <code>web_search</code> contract — zero vendor lock-in, keyless defaults (<code>ddgs</code>, <code>exa</code>, <code>parallel</code>).
+</p>
 
 **English** | [简体中文](https://github.com/JerryLiu369/agent-web-search/blob/main/README.zh-CN.md)
 
