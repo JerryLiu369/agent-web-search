@@ -1,0 +1,42 @@
+name: New Search Provider Request
+description: Propose or submit a new grounding or agent search backend
+title: "[Provider]: "
+labels: ["enhancement", "provider"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Agent Web Search prioritizes model-native grounding and agent-oriented search APIs that fit the unified `web_search` contract.
+  - type: input
+    id: provider_name
+    attributes:
+      label: Provider name & homepage
+      placeholder: "Example Search (https://example.com/docs)"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Provider category
+      options:
+        - Model-native grounding (returns synthesized answer + citations)
+        - Agent search API (structured results / excerpts)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: api_details
+    attributes:
+      label: API contract & parameters
+      description: |
+        - Auth mechanism (API key env var, optional keyless mode?)
+        - Support for `max_results` and `time_range` (`d`/`w`/`m`/`y`)
+        - Official API docs link
+    validations:
+      required: true
+  - type: checkboxes
+    id: readiness
+    attributes:
+      label: Contribution readiness
+      options:
+        - label: I am interested in opening a PR following `CONTRIBUTING.md`

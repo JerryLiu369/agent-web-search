@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a bug in CLI, MCP server, Python API, or native plugins
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please do **not** paste real API keys, bearer tokens, or private proxy URLs.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected interface
+      options:
+        - CLI (`agent-web-search`)
+        - MCP stdio (`agent-web-search-mcp`)
+        - MCP Streamable HTTP (`--transport http`)
+        - Python API (`SearchEngine`)
+        - Hermes Agent plugin
+        - DeepSeek Harness (DSH) plugin
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version & environment
+      description: Output of `agent-web-search --version` and Python / Node version
+      placeholder: "v0.9.0, Python 3.12, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: input
+    id: providers
+    attributes:
+      label: Enabled providers
+      description: Value of `AGENT_WEB_SEARCH_PROVIDERS` or `--provider` flags (no keys)
+      placeholder: "ddgs,exa,parallel"
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug, expected behavior, and minimal reproduction command.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized output / error payload
+      description: Paste any `all_providers_failed` or error output with all secrets redacted.
+      render: json
