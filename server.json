@@ -92,6 +92,12 @@
           "isSecret": true
         },
         {
+          "name": "KEENABLE_API_KEY",
+          "description": "Optional Keenable API key (without one the free keyless endpoint is used)",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
           "name": "PERPLEXITY_API_KEY",
           "description": "Perplexity API key for structured search",
           "isRequired": false,

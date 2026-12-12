@@ -7,6 +7,7 @@ from .deepseek import DeepSeekProvider
 from .exa import ExaProvider
 from .gemini import GeminiProvider
 from .grok import GrokProvider
+from .keenable import KeenableProvider
 from .messages import MessagesProvider
 from .parallel import ParallelProvider
 from .perplexity import PerplexityProvider
@@ -26,6 +27,7 @@ __all__ = [
     "ExaProvider",
     "GeminiProvider",
     "GrokProvider",
+    "KeenableProvider",
     "MessagesProvider",
     "ParallelProvider",
     "PerplexityProvider",

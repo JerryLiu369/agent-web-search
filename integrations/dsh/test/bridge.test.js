@@ -104,6 +104,29 @@ test('Context uses its own server-side credential and endpoint without inheritin
   assert.ok(!JSON.stringify(calls).includes('synthetic-context-key'))
 })
 
+test('Keenable uses its own optional credential and endpoint without inheriting keys', async () => {
+  const environments = []
+  const calls = []
+  const bridge = new PythonSearchBridge({
+    spawn: (command, args, options) => {
+      environments.push(options.env)
+      return spawnFor(replyToCalls({ providers: { keenable: { results: [] } } }, calls), {})(command, args, options)
+    },
+    env: { PATH: '/bin', KEENABLE_API_KEY: 'inherited-private-key' }, lineMode: true,
+  })
+  for (const credential of ['synthetic-keenable-key', '']) {
+    await bridge.search({
+      query: 'Research', maxResults: 2, providers: ['keenable'],
+      entries: [{ kind: 'keenable', credentialRef: 'KEENABLE_API_KEY', baseURL: 'https://example.org' }],
+      resolveValue: async () => credential, timeoutMs: 1000,
+    })
+  }
+  assert.equal(environments[0].KEENABLE_API_KEY, 'synthetic-keenable-key')
+  assert.equal(environments[0].AGENT_WEB_SEARCH_KEENABLE_ENDPOINT, 'https://example.org/')
+  assert.equal(environments[1].KEENABLE_API_KEY, undefined)
+  assert.ok(!JSON.stringify(calls).includes('synthetic-keenable-key'))
+})
+
 test('bridge calls only web_search, propagates maxResults, preserves the native payload, and cleans up', async () => {
   const state = {}
   const calls = []
