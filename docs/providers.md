@@ -1,6 +1,6 @@
 # Search Providers Reference
 
-**Agent Web Search** exposes **17 independent search backends** behind one unified `web_search` contract. Providers are grouped by the type of capability they deliver:
+**Agent Web Search** exposes **18 independent search backends** behind one unified `web_search` contract. Providers are grouped by the type of capability they deliver:
 
 - **1 Traditional Search Fallback:** `ddgs` (DuckDuckGo, keyless default).
 - **8 Model-Native Grounding Providers:** `ark`, `codex_alpha`, `deepseek`, `gemini`, `grok`, `messages`, `responses`, `zhipu_chat_search` — return synthesized `answer` prose alongside cited `results`.
@@ -202,6 +202,19 @@ Generic Anthropic Messages API client for gateways exposing server-side web sear
 | `AGENT_WEB_SEARCH_MESSAGES_TOOL_NAME` | No | Search tool name; defaults to `web_search` |
 | `AGENT_WEB_SEARCH_MESSAGES_TIMEOUT` | No | Per-request timeout (seconds); overrides `AGENT_WEB_SEARCH_TIMEOUT` |
 
+### 18. Keenable (`keenable`)
+
+Set `AGENT_WEB_SEARCH_PROVIDERS=keenable` (or add it to the list) to enable Keenable through CLI, MCP, Hermes, or Python. It is opt-in; the default providers do not change.
+
+| Variable | Required | Purpose |
+| --- | :---: | --- |
+| `KEENABLE_API_KEY` | No | Switches from the free keyless endpoint (`/v1/search/public`) to `/v1/search` with `X-API-Key` |
+| `AGENT_WEB_SEARCH_KEENABLE_ENDPOINT` | No | Overrides the API origin (`https://api.keenable.ai`) |
+
+- **Keyless behavior:** Without a key, requests go to Keenable's free keyless endpoint and send `X-Keenable-Title: agent-web-search`, which Keenable asks keyless clients to set. Keyless calls are limited per IP address; see [Keenable rate limits](https://docs.keenable.ai/rate-limits).
+- **Results:** `title`, `url`, bounded `snippet` text as `description`, and `published_at` when Keenable knows it. Result cards are turned off so URLs stay real.
+- **Data policy:** queries are sent to `api.keenable.ai`; on Keenable's default data policy, requests are logged with or without a key (see [data privacy](https://docs.keenable.ai/data-privacy)).
+
 ---
 
 ## Common Search Controls Mapping
@@ -216,6 +229,7 @@ Each provider maps shared controls (`max_results` and `time_range`) to its nativ
 | **ARK** | Native `limit` | Prompt constraint |
 | **Brave** | Native `count` | Native `freshness` |
 | **Context** | Native `numResults` | Native `freshness` |
+| **Keenable** | Native `max_results` | Native `published_after` |
 | **Gemini** | Prompt constraint | Prompt constraint |
 | **Grok** | Prompt constraint | Prompt; X Search also uses native dates |
 | **Codex Alpha** | Local result truncation | Ignored |

@@ -1,6 +1,6 @@
 # Agent Web Search
 
-> Agent Web Search (PyPI: `agent-web-search-mcp`, v0.9.0) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin (Hermes Agent, DeepSeek Harness) for AI agents. It exposes one `web_search` contract across 17 independent model-native search grounding providers and agent search APIs, returning minimal normalized JSON with keyless defaults (`ddgs`, `exa`, `parallel`).
+> Agent Web Search (PyPI: `agent-web-search-mcp`, v0.9.0) is an open-source, MIT-licensed multi-provider web search CLI, MCP server, Python library, and native plugin (Hermes Agent, DeepSeek Harness) for AI agents. It exposes one `web_search` contract across 18 independent model-native search grounding providers and agent search APIs, returning minimal normalized JSON with keyless defaults (`ddgs`, `exa`, `parallel`).
 
 Key facts:
 
@@ -9,15 +9,15 @@ Key facts:
 - Tool arguments: `query` (natural-language question, 1-4,000 characters), optional `max_results` (1-20, default 5), `time_range` (`d`, `w`, `m`, `y`), `providers` (narrow startup-enabled set), and `grok_search_mode` (`web_search`, `x_search`, `both`) when Grok is enabled.
 - Minimal JSON response (v0.9.0): `query` and `providers.<name>.results[]` (`title`, `url`, `description`, optional `published_at`, `author`); model-backed providers may include `answer`. Empty fields are omitted, `description` snippets are bounded to `AGENT_WEB_SEARCH_MAX_SNIPPET_CHARS` (default `600`) at sentence/word boundaries, and Vertex AI grounding redirect URLs are resolved. Total failure returns `error.code == "all_providers_failed"`.
 - Model-native grounding providers (8): `ark` (Volcengine Doubao), `codex_alpha` (experimental), `deepseek`, `gemini`, `grok`, `messages` (generic Anthropic Messages API), `responses` (generic OpenAI Responses API), `zhipu_chat_search`.
-- Search & agent API providers (9): `ddgs` (DuckDuckGo fallback), `exa`, `parallel`, `context`, `brave`, `perplexity`, `tavily`, `you`, `zhipu_web_search`.
+- Search & agent API providers (10): `ddgs` (DuckDuckGo fallback), `exa`, `parallel`, `keenable`, `context`, `brave`, `perplexity`, `tavily`, `you`, `zhipu_web_search`.
 - Clients: Claude Code, Codex CLI, OpenCode, Cursor, Cline, Roo Code, Claude Desktop, Hermes Agent, DeepSeek Harness (DSH).
 
 ## Docs
 
 - [Full LLM Reference](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/llms-full.txt): Complete machine-readable reference for v0.9.0 (providers, env vars, schemas, CLI/MCP/plugin setup, FAQ)
-- [README](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/README.md): Quickstart, 17-provider overview, unified contract, FAQ
+- [README](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/README.md): Quickstart, 18-provider overview, unified contract, FAQ
 - [README (简体中文)](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/README.zh-CN.md): Chinese documentation
-- [Providers Guide](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/providers.md): Detailed options, model pools, and control mappings for all 17 providers
+- [Providers Guide](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/providers.md): Detailed options, model pools, and control mappings for all 18 providers
 - [Configuration & Deployment Guide](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/configuration.md): General env vars, outbound proxy, HTTP transport, cloud deployment, and troubleshooting
 - [Architecture](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/ARCHITECTURE.md): Design decisions, transports, and invariants
 - [Contributing](https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/CONTRIBUTING.md): Dev setup, CI commands, and provider addition checklist

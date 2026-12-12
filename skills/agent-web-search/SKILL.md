@@ -55,7 +55,8 @@ registered at startup. The current Provider IDs are:
   (`CONTEXT_DEV_API_KEY`: keyed Highlights by default; optional for personal
   keyless trials with labelled descriptions;
   required for production; queries limited to 500 characters), `exa` (`EXA_API_KEY`
-  or its configured free MCP endpoint), `parallel` (`PARALLEL_API_KEY` or
+  or its configured free MCP endpoint), `keenable` (`KEENABLE_API_KEY`:
+  optional; without it the free keyless endpoint is used), `parallel` (`PARALLEL_API_KEY` or
   its configured free MCP endpoint), `perplexity` (`PERPLEXITY_API_KEY`),
   `tavily` (`TAVILY_API_KEY`), `you` (`YDC_API_KEY`), and
   `zhipu_web_search` (`ZHIPU_WEB_SEARCH_API_KEY`).

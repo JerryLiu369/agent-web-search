@@ -6,7 +6,7 @@
 
 <p>
   <strong>Multi-provider web search CLI, MCP server, Python library, and native agent plugin.</strong><br>
-  17 independent model-native grounding &amp; search backends behind one unified <code>web_search</code> contract — zero vendor lock-in, keyless defaults (<code>ddgs</code>, <code>exa</code>, <code>parallel</code>).
+  18 independent model-native grounding &amp; search backends behind one unified <code>web_search</code> contract — zero vendor lock-in, keyless defaults (<code>ddgs</code>, <code>exa</code>, <code>parallel</code>).
 </p>
 
 **English** | [简体中文](https://github.com/JerryLiu369/agent-web-search/blob/main/README.zh-CN.md)
@@ -26,7 +26,7 @@
   <a href="https://zeabur.com/templates/8MQZG0?referralCode=JerryLiu369"><img alt="Deploy on Zeabur" src="https://zeabur.com/button.svg" height="30"></a>
 </p>
 
-[Quickstart](#30-second-quickstart) · [Why Agent Web Search](#why-agent-web-search) · [17 Providers](#17-providers) · [Contract](#unified-contract) · [FAQ](#faq)
+[Quickstart](#30-second-quickstart) · [Why Agent Web Search](#why-agent-web-search) · [17 Providers](#18-providers) · [Contract](#unified-contract) · [FAQ](#faq)
 <br>
 [Providers Guide](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) · [Configuration & Proxy](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/configuration.md) · [Architecture](https://github.com/JerryLiu369/agent-web-search/blob/main/ARCHITECTURE.md) · [Changelog](https://github.com/JerryLiu369/agent-web-search/blob/main/CHANGELOG.md) · [Contributing](https://github.com/JerryLiu369/agent-web-search/blob/main/CONTRIBUTING.md)
 
@@ -109,7 +109,7 @@ Unlike traditional SERP metasearch wrappers that scrape Google/Bing/Baidu HTML w
 
 | Dimension | Agent Web Search | Single-Vendor Search MCP | Traditional SERP Metasearch |
 | :--- | :--- | :--- | :--- |
-| **Backends & lock-in** | **17 independent backends** (8 grounding + 9 search/agent APIs); zero lock-in | Locked to 1 vendor API & pricing | Scrapes HTML SERPs; brittle against bot walls |
+| **Backends & lock-in** | **18 independent backends** (8 grounding + 10 search/agent APIs); zero lock-in | Locked to 1 vendor API & pricing | Scrapes HTML SERPs; brittle against bot walls |
 | **Zero-config vs BYOK** | Keyless defaults (`ddgs`, `exa`, `parallel`) + BYOK grounding & APIs | Requires vendor key or fixed tier | Keyless, frequently blocked on datacenter IPs |
 | **Integration surface** | CLI + Agent Skill (no daemon), stdio/HTTP MCP, Python API, Hermes & DSH plugins | Usually MCP-only or single client | Usually MCP-only |
 | **Output format** | Minimal JSON: bounded snippets (`600` chars), empty fields omitted, Vertex URLs resolved | Vendor-verbose payload or prose only | Raw SERP snippets without grounding answers |
@@ -119,7 +119,7 @@ In our [measured benchmark](https://github.com/JerryLiu369/agent-web-search/blob
 
 ---
 
-## 17 Providers
+## 18 Providers
 
 Select startup providers via `AGENT_WEB_SEARCH_PROVIDERS` (comma-separated). Default: **`ddgs,exa,parallel`** (all keyless).
 
@@ -148,6 +148,7 @@ Return structured, citation-ready `results` rows.
 | **`exa`** | [Exa](https://exa.ai) Semantic Search API or free MCP fallback | **Free without key** · optional `EXA_API_KEY` | **Yes** |
 | **`parallel`** | [Parallel](https://parallel.ai) Context Search API or free MCP fallback | **Free without key** · optional `PARALLEL_API_KEY` | **Yes** |
 | **`context`** *(New)* | [Context](https://context.dev) Search API (keyed query-relevant Highlights) | `CONTEXT_DEV_API_KEY` *(optional personal trial)* | Opt-in |
+| **`keenable`** *(New)* | [Keenable](https://keenable.ai) Search API (free keyless endpoint, optional key) | **Free without key** · optional `KEENABLE_API_KEY` | Opt-in |
 | **`brave`** | [Brave Search](https://brave.com/search/api/) structured Web Search API | `BRAVE_SEARCH_API_KEY` | Opt-in |
 | **`perplexity`** | [Perplexity API](https://www.perplexity.ai/api-platform) structured Search API | `PERPLEXITY_API_KEY` | Opt-in |
 | **`tavily`** | [Tavily](https://tavily.com) Agent Search API | `TAVILY_API_KEY` | Opt-in |
@@ -234,7 +235,7 @@ Configuration is environment-only and read at process startup. See [`docs/config
 ## FAQ
 
 - **What is Agent Web Search?**
-  An open-source web search layer for AI agents exposing one `web_search` tool across CLI, MCP (stdio & Streamable HTTP), Python API, Hermes, and DSH across 17 independent grounding and search backends.
+  An open-source web search layer for AI agents exposing one `web_search` tool across CLI, MCP (stdio & Streamable HTTP), Python API, Hermes, and DSH across 18 independent grounding and search backends.
 - **Should I use CLI + Skill or MCP?**
   If your agent already has a shell (Claude Code, Codex CLI, OpenCode, Hermes), **CLI + Skill** requires zero daemon or JSON config. Use **MCP** (`agent-web-search-mcp`) for typed tool discovery, IDE clients (Cursor, Cline), or remote HTTPS deployments.
 - **Can I run it completely free without API keys?**
@@ -252,7 +253,7 @@ Configuration is environment-only and read at process startup. See [`docs/config
 
 ## Documentation & Development
 
-- [`docs/providers.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) — Detailed settings, model pools, and control mappings for all 17 providers
+- [`docs/providers.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) — Detailed settings, model pools, and control mappings for all 18 providers
 - [`docs/configuration.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/configuration.md) — General env vars, outbound proxies, HTTP deployment, and troubleshooting
 - [`ARCHITECTURE.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/ARCHITECTURE.md) & [`AGENTS.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/AGENTS.md) — Architectural design truth and non-negotiable invariants
 - [`CONTRIBUTING.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/CONTRIBUTING.md) — Full contributor guide and checklist for adding a new provider

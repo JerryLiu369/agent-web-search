@@ -13,6 +13,7 @@ from .providers import (
     ExaProvider,
     GeminiProvider,
     GrokProvider,
+    KeenableProvider,
     MessagesProvider,
     ParallelProvider,
     PerplexityProvider,
@@ -67,6 +68,11 @@ PROVIDER_SPECS = {
         GrokProvider,
         "Grok web search and X Search",
         "XAI_API_KEY",
+    ),
+    "keenable": ProviderSpec(
+        KeenableProvider,
+        "Keenable web search (free keyless endpoint)",
+        "KEENABLE_API_KEY",
     ),
     "messages": ProviderSpec(
         MessagesProvider,
