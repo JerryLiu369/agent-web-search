@@ -138,7 +138,7 @@ for name, provider in response.providers.items():
 | **`zhipu_chat_search`** | [智谱 AI](https://open.bigmodel.cn/) GLM Chat 原生联网搜索 | `ZHIPU_CHAT_SEARCH_API_KEY` | 否 |
 | **`codex_alpha`** *(实验性)* | 兼容 `/v1/alpha/search` 的模型搜索网关 | `AGENT_WEB_SEARCH_CODEX_ALPHA_API_KEY` | 否 |
 
-### 搜索与 Agent API（9 个）
+### 搜索与 Agent API（10 个）
 
 返回结构化、可直接用于引用的 `results` 列表。
 

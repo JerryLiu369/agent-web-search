@@ -4,7 +4,7 @@
 
 - **1 Traditional Search Fallback:** `ddgs` (DuckDuckGo, keyless default).
 - **8 Model-Native Grounding Providers:** `ark`, `codex_alpha`, `deepseek`, `gemini`, `grok`, `messages`, `responses`, `zhipu_chat_search` — return synthesized `answer` prose alongside cited `results`.
-- **8 Agent Search APIs:** `exa`, `parallel` (both keyless defaults), `brave`, `context`, `perplexity`, `tavily`, `you`, `zhipu_web_search` — return structured, citation-friendly `results`.
+- **9 Agent Search APIs:** `exa`, `parallel` (both keyless defaults), `brave`, `context`, `keenable`, `perplexity`, `tavily`, `you`, `zhipu_web_search` — return structured, citation-friendly `results`.
 
 > **Free, keyless defaults:** `ddgs`, `exa`, and `parallel` are enabled by default (`AGENT_WEB_SEARCH_PROVIDERS=ddgs,exa,parallel`) and work with zero API keys. Exa and Parallel automatically use their free MCP transports until an API key is provided.
 

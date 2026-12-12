@@ -26,7 +26,7 @@
   <a href="https://zeabur.com/templates/8MQZG0?referralCode=JerryLiu369"><img alt="Deploy on Zeabur" src="https://zeabur.com/button.svg" height="30"></a>
 </p>
 
-[Quickstart](#30-second-quickstart) · [Why Agent Web Search](#why-agent-web-search) · [17 Providers](#18-providers) · [Contract](#unified-contract) · [FAQ](#faq)
+[Quickstart](#30-second-quickstart) · [Why Agent Web Search](#why-agent-web-search) · [18 Providers](#18-providers) · [Contract](#unified-contract) · [FAQ](#faq)
 <br>
 [Providers Guide](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) · [Configuration & Proxy](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/configuration.md) · [Architecture](https://github.com/JerryLiu369/agent-web-search/blob/main/ARCHITECTURE.md) · [Changelog](https://github.com/JerryLiu369/agent-web-search/blob/main/CHANGELOG.md) · [Contributing](https://github.com/JerryLiu369/agent-web-search/blob/main/CONTRIBUTING.md)
 
@@ -35,7 +35,7 @@
 > **For AI Agents:** Try immediately with `uvx --from agent-web-search-mcp agent-web-search "<question>"` or install with `pipx install agent-web-search-mcp`. Shell-capable agents should follow [`SKILL.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/skills/agent-web-search/SKILL.md) (CLI pathway only); machine-readable indexes live at [`llms.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms.txt) and [`llms-full.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms-full.txt).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/assets/architecture.png" alt="Agent Web Search Architecture: 4 Integration Surfaces -> Unified Search Core -> 17 Independent Backends" width="100%">
+  <img src="https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/assets/architecture.png" alt="Agent Web Search Architecture: 4 Integration Surfaces -> Unified Search Core -> 18 Independent Backends" width="100%">
 </p>
 
 ---
@@ -138,7 +138,7 @@ Return synthesized `answer` prose alongside cited `results`.
 | **`zhipu_chat_search`** | [Zhipu AI](https://open.bigmodel.cn/) GLM Chat native web search | `ZHIPU_CHAT_SEARCH_API_KEY` | Opt-in |
 | **`codex_alpha`** *(Experimental)* | Alpha Search-compatible `/v1/alpha/search` gateway | `AGENT_WEB_SEARCH_CODEX_ALPHA_API_KEY` | Opt-in |
 
-### Search & Agent APIs (9)
+### Search & Agent APIs (10)
 
 Return structured, citation-ready `results` rows.
 
