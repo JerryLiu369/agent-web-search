@@ -99,6 +99,17 @@ test('the Context settings row is optional, keyed, and follows Brave', () => {
   assert.ok(rows.indexOf(context) > rows.findIndex(node => node.props.entry.kind === 'brave'))
 })
 
+test('the Keenable settings row is optional, off by default, and follows Context', () => {
+  const { registrations, injected } = mounted(undefined, { providers: [] })
+  const section = registrations.find(item => item.definition.name === 'settings.section')
+  const sources = view(section, injected, 'sources', injected.hooks.agentWebSearch.getSnapshot())
+  const rows = all(sources).filter(node => node.type?.name === 'UpstreamRow')
+  const keenable = rows.find(node => node.props.entry.kind === 'keenable')
+  assert.ok(keenable)
+  assert.equal(keenable.props.entry.enabled, false)
+  assert.ok(rows.indexOf(keenable) > rows.findIndex(node => node.props.entry.kind === 'context'))
+})
+
 test('retired sources disappear from the queue and the sources tab', async () => {
   const { registrations, injected } = mounted()
   const section = registrations.find(item => item.definition.name === 'settings.section')

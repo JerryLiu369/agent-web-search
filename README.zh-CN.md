@@ -6,7 +6,7 @@
 
 <p>
   <strong>面向 AI Agent 的多后端联网搜索 CLI、MCP 服务器、Python 库与原生插件。</strong><br>
-  统一 <code>web_search</code> 契约并发调度 17 个独立 Grounding 与搜索后端，零厂商锁定，默认免 Key 开箱可用（<code>ddgs</code>、<code>exa</code>、<code>parallel</code>）。
+  统一 <code>web_search</code> 契约并发调度 18 个独立 Grounding 与搜索后端，零厂商锁定，默认免 Key 开箱可用（<code>ddgs</code>、<code>exa</code>、<code>parallel</code>）。
 </p>
 
 [English](https://github.com/JerryLiu369/agent-web-search/blob/main/README.md) | **简体中文**
@@ -26,7 +26,7 @@
   <a href="https://zeabur.com/templates/8MQZG0?referralCode=JerryLiu369"><img alt="Deploy on Zeabur" src="https://zeabur.com/button.svg" height="30"></a>
 </p>
 
-[30 秒快速上手](#30-秒快速上手) · [为什么选择我们](#为什么选择-agent-web-search) · [17 个搜索后端](#17-个搜索后端) · [统一接口契约](#统一接口契约) · [常见问题](#常见问题)
+[30 秒快速上手](#30-秒快速上手) · [为什么选择我们](#为什么选择-agent-web-search) · [18 个搜索后端](#18-个搜索后端) · [统一接口契约](#统一接口契约) · [常见问题](#常见问题)
 <br>
 [后端详解](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) · [配置与代理](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/configuration.md) · [系统架构](https://github.com/JerryLiu369/agent-web-search/blob/main/ARCHITECTURE.md) · [更新日志](https://github.com/JerryLiu369/agent-web-search/blob/main/CHANGELOG.md) · [参与贡献](https://github.com/JerryLiu369/agent-web-search/blob/main/CONTRIBUTING.md)
 
@@ -35,7 +35,7 @@
 > **如果你是 AI Agent：** 可直接通过 `uvx --from agent-web-search-mcp agent-web-search "<问题>"` 免安装体验，或执行 `pipx install agent-web-search-mcp` 安装。具备终端能力的 Agent 请阅读 [`SKILL.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/skills/agent-web-search/SKILL.md)（仅教 CLI 形态）；机器可读文档索引见 [`llms.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms.txt) 与 [`llms-full.txt`](https://github.com/JerryLiu369/agent-web-search/blob/main/llms-full.txt)。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/assets/architecture.png" alt="Agent Web Search 架构图：4 大接入面 -> 统一搜索核心 -> 17 个独立后端" width="100%">
+  <img src="https://raw.githubusercontent.com/JerryLiu369/agent-web-search/main/docs/assets/architecture.png" alt="Agent Web Search 架构图：4 大接入面 -> 统一搜索核心 -> 18 个独立后端" width="100%">
 </p>
 
 ---
@@ -109,7 +109,7 @@ for name, provider in response.providers.items():
 
 | 对比维度 | Agent Web Search | 单一厂商搜索 MCP | 传统 SERP 元搜索封装 |
 | :--- | :--- | :--- | :--- |
-| **后端覆盖与锁定** | **17 个独立后端**（8 个模型 Grounding + 9 个搜索/Agent API），零锁定 | 绑定单一厂商 API 与计费体系 | 抓取 HTML 搜索页，极易触发反爬风控 |
+| **后端覆盖与锁定** | **18 个独立后端**（8 个模型 Grounding + 10 个搜索/Agent API），零锁定 | 绑定单一厂商 API 与计费体系 | 抓取 HTML 搜索页，极易触发反爬风控 |
 | **零配置与 BYOK** | 默认免 Key（`ddgs`、`exa`、`parallel`）+ BYOK 模型与专业 API | 需配置厂商 Key 或受限于固定额度 | 免 Key，但在数据中心 IP 上频繁被拦截 |
 | **接入形态** | CLI + Agent Skill（无常驻进程）、stdio/HTTP MCP、Python API、Hermes 与 DSH 插件 | 通常仅支持 MCP 或单一客户端 | 通常仅支持 MCP |
 | **输出格式** | 极简规范化 JSON：片段有界（`600` 字符）、省略空字段、解析 Vertex 重定向链接 | 厂商原始冗长载荷或纯文本 | 原始 SERP 片段，无 Grounding 综合回答 |
@@ -119,7 +119,7 @@ for name, provider in response.providers.items():
 
 ---
 
-## 17 个搜索后端
+## 18 个搜索后端
 
 通过环境变量 `AGENT_WEB_SEARCH_PROVIDERS`（逗号分隔）指定启动启用的后端，默认：**`ddgs,exa,parallel`**（全部免 Key）。
 
@@ -148,6 +148,7 @@ for name, provider in response.providers.items():
 | **`exa`** | [Exa](https://exa.ai) 语义 Search API 或免费 MCP 兜底 | **无 Key 免费** · 可选 `EXA_API_KEY` | **是** |
 | **`parallel`** | [Parallel](https://parallel.ai) 上下文 Search API 或免费 MCP 兜底 | **无 Key 免费** · 可选 `PARALLEL_API_KEY` | **是** |
 | **`context`** *(新增)* | [Context](https://context.dev) Search API（配置 Key 后默认返回查询相关 Highlights） | `CONTEXT_DEV_API_KEY` *（个人试用可省略）* | 否 |
+| **`keenable`** *(新增)* | [Keenable](https://keenable.ai) Search API（提供免费无 Key 端点，可选 Key） | **无 Key 免费** · 可选 `KEENABLE_API_KEY` | 否 |
 | **`brave`** | [Brave Search](https://brave.com/search/api/) 结构化 Web Search API | `BRAVE_SEARCH_API_KEY` | 否 |
 | **`perplexity`** | [Perplexity API](https://www.perplexity.ai/api-platform) 结构化 Search API | `PERPLEXITY_API_KEY` | 否 |
 | **`tavily`** | [Tavily](https://tavily.com) Agent Search API | `TAVILY_API_KEY` | 否 |
@@ -234,7 +235,7 @@ for name, provider in response.providers.items():
 ## 常见问题
 
 - **Agent Web Search 是什么？**
-  面向 AI Agent 的开源联网搜索层，通过 CLI、MCP（stdio 与 Streamable HTTP）、Python API、Hermes 与 DSH 原生插件对外提供统一的 `web_search` 工具，背后并发调度 17 个独立 Grounding 与搜索后端。
+  面向 AI Agent 的开源联网搜索层，通过 CLI、MCP（stdio 与 Streamable HTTP）、Python API、Hermes 与 DSH 原生插件对外提供统一的 `web_search` 工具，背后并发调度 18 个独立 Grounding 与搜索后端。
 - **应该选择 CLI + Skill 还是 MCP？**
   如果 Agent 本身具备终端执行能力（如 Claude Code、Codex CLI、OpenCode、Hermes），推荐 **CLI + Skill**，无需维护常驻守护进程或复杂 JSON；需要类型化工具发现、IDE 客户端（Cursor、Cline）或远程 HTTPS 部署时，选择 **MCP**（`agent-web-search-mcp`）。
 - **能否完全免 API Key 免费使用？**
@@ -252,7 +253,7 @@ for name, provider in response.providers.items():
 
 ## 文档与开发
 
-- [`docs/providers.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) — 17 个搜索后端的详细配置、模型池与控制参数映射
+- [`docs/providers.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/providers.md) — 18 个搜索后端的详细配置、模型池与控制参数映射
 - [`docs/configuration.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/docs/configuration.md) — 通用环境变量、出站代理、HTTP 部署与故障排查
 - [`ARCHITECTURE.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/ARCHITECTURE.md) & [`AGENTS.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/AGENTS.md) — 架构事实来源与不可破坏的不变式
 - [`CONTRIBUTING.md`](https://github.com/JerryLiu369/agent-web-search/blob/main/CONTRIBUTING.md) — 完整开发指南与新增 Provider 清单
