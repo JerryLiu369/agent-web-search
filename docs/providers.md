@@ -226,7 +226,7 @@ Set `AGENT_WEB_SEARCH_PROVIDERS=tinyfish` (or add it to the list) to enable Tiny
 
 - **Request:** one `GET` with `query` (1-2,000 characters) and, for `time_range`, `recency_minutes` (1,440 / 10,080 / 43,200 / 525,600). Location and language are left unset, so TinySearch defaults to `US` and `en`. Requests send `X-TF-Client-Name: agent-web-search` to identify the integration.
 - **Results:** `title`, `url`, bounded `snippet` text as `description`, and `date` as `published_at` when it is an ISO date (relative dates such as "1 week ago" are dropped). TinySearch has no result-count parameter, so one page is requested and cut to `max_results`.
-- **Data:** queries are sent to `api.search.tinyfish.ai` with your key.
+- **Data policy:** queries are sent to `api.search.tinyfish.ai` with your key; TinyFish may log queries and use them to improve its service.
 
 ---
 
