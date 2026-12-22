@@ -19,6 +19,7 @@ from .providers import (
     PerplexityProvider,
     ResponsesProvider,
     TavilyProvider,
+    TinyFishProvider,
     YouProvider,
     ZhipuChatSearchProvider,
     ZhipuWebSearchProvider,
@@ -98,6 +99,11 @@ PROVIDER_SPECS = {
         TavilyProvider,
         "Tavily web search",
         "TAVILY_API_KEY",
+    ),
+    "tinyfish": ProviderSpec(
+        TinyFishProvider,
+        "TinySearch web search by TinyFish",
+        "TINYFISH_API_KEY",
     ),
     "you": ProviderSpec(
         YouProvider,

@@ -80,6 +80,12 @@
           "isSecret": true
         },
         {
+          "name": "TINYFISH_API_KEY",
+          "description": "TinyFish API key for TinySearch web search",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
           "name": "BRAVE_SEARCH_API_KEY",
           "description": "Brave Search API key",
           "isRequired": false,

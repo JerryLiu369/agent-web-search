@@ -58,7 +58,7 @@ registered at startup. The current Provider IDs are:
   or its configured free MCP endpoint), `keenable` (`KEENABLE_API_KEY`:
   optional; without it the free keyless endpoint is used), `parallel` (`PARALLEL_API_KEY` or
   its configured free MCP endpoint), `perplexity` (`PERPLEXITY_API_KEY`),
-  `tavily` (`TAVILY_API_KEY`), `you` (`YDC_API_KEY`), and
+  `tavily` (`TAVILY_API_KEY`), `tinyfish` (`TINYFISH_API_KEY`), `you` (`YDC_API_KEY`), and
   `zhipu_web_search` (`ZHIPU_WEB_SEARCH_API_KEY`).
 
 Provider-specific model and endpoint overrides, HTTP settings, and the complete

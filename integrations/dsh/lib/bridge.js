@@ -21,6 +21,7 @@ const CREDENTIAL_ENV = {
   perplexity: 'PERPLEXITY_API_KEY',
   responses: 'AGENT_WEB_SEARCH_RESPONSES_API_KEY',
   tavily: 'TAVILY_API_KEY',
+  tinyfish: 'TINYFISH_API_KEY',
   you: 'YDC_API_KEY',
   zhipu_web_search: 'ZHIPU_WEB_SEARCH_API_KEY',
   zhipu_chat_search: 'ZHIPU_CHAT_SEARCH_API_KEY',
@@ -43,6 +44,7 @@ const ENDPOINT_ENV = {
   parallel: 'AGENT_WEB_SEARCH_PARALLEL_ENDPOINT',
   perplexity: 'AGENT_WEB_SEARCH_PERPLEXITY_ENDPOINT',
   tavily: 'AGENT_WEB_SEARCH_TAVILY_ENDPOINT',
+  tinyfish: 'AGENT_WEB_SEARCH_TINYFISH_ENDPOINT',
   you: 'AGENT_WEB_SEARCH_YOU_ENDPOINT',
 }
 
