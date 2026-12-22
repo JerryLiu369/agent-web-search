@@ -1,10 +1,10 @@
 # Search Providers Reference
 
-**Agent Web Search** exposes **18 independent search backends** behind one unified `web_search` contract. Providers are grouped by the type of capability they deliver:
+**Agent Web Search** exposes **19 independent search backends** behind one unified `web_search` contract. Providers are grouped by the type of capability they deliver:
 
 - **1 Traditional Search Fallback:** `ddgs` (DuckDuckGo, keyless default).
 - **8 Model-Native Grounding Providers:** `ark`, `codex_alpha`, `deepseek`, `gemini`, `grok`, `messages`, `responses`, `zhipu_chat_search` — return synthesized `answer` prose alongside cited `results`.
-- **9 Agent Search APIs:** `exa`, `parallel` (both keyless defaults), `brave`, `context`, `keenable`, `perplexity`, `tavily`, `you`, `zhipu_web_search` — return structured, citation-friendly `results`.
+- **10 Agent Search APIs:** `exa`, `parallel` (both keyless defaults), `brave`, `context`, `keenable`, `perplexity`, `tavily`, `tinyfish`, `you`, `zhipu_web_search` — return structured, citation-friendly `results`.
 
 > **Free, keyless defaults:** `ddgs`, `exa`, and `parallel` are enabled by default (`AGENT_WEB_SEARCH_PROVIDERS=ddgs,exa,parallel`) and work with zero API keys. Exa and Parallel automatically use their free MCP transports until an API key is provided.
 
@@ -215,6 +215,19 @@ Set `AGENT_WEB_SEARCH_PROVIDERS=keenable` (or add it to the list) to enable Keen
 - **Results:** `title`, `url`, bounded `snippet` text as `description`, and `published_at` when Keenable knows it. Result cards are turned off so URLs stay real.
 - **Data policy:** queries are sent to `api.keenable.ai`; on Keenable's default data policy, requests are logged with or without a key (see [data privacy](https://docs.keenable.ai/data-privacy)).
 
+### 19. TinyFish (`tinyfish`)
+
+Set `AGENT_WEB_SEARCH_PROVIDERS=tinyfish` (or add it to the list) to enable TinySearch, TinyFish's web search API, through CLI, MCP, Hermes, or Python. It is opt-in; the default providers do not change.
+
+| Variable | Required | Purpose |
+| --- | :---: | --- |
+| `TINYFISH_API_KEY` | Yes | Sent as `X-API-Key` |
+| `AGENT_WEB_SEARCH_TINYFISH_ENDPOINT` | No | Overrides the API URL (`https://api.search.tinyfish.ai`) |
+
+- **Request:** one `GET` with `query` (1-2,000 characters) and, for `time_range`, `recency_minutes` (1,440 / 10,080 / 43,200 / 525,600). Location and language are left unset, so TinySearch defaults to `US` and `en`. Requests send `X-TF-Client-Name: agent-web-search` to identify the integration.
+- **Results:** `title`, `url`, bounded `snippet` text as `description`, and `date` as `published_at` when it is an ISO date (relative dates such as "1 week ago" are dropped). TinySearch has no result-count parameter, so one page is requested and cut to `max_results`.
+- **Data:** queries are sent to `api.search.tinyfish.ai` with your key.
+
 ---
 
 ## Common Search Controls Mapping
@@ -237,6 +250,7 @@ Each provider maps shared controls (`max_results` and `time_range`) to its nativ
 | **Messages** | Local deduplication and cap | Prompt constraint |
 | **Perplexity** | Native `max_results` | Native recency filter |
 | **Tavily** | Native `max_results` | Native `time_range` |
+| **TinyFish** | Local cap (one page) | Native `recency_minutes` |
 | **You.com** | Native `count`, combined cap | Native `freshness` |
 | **Zhipu Web Search** | Native `count`, local deduplication and cap | Native recency filter |
 | **Zhipu Chat Search** | Native `count`, local deduplication and cap | Native recency filter |

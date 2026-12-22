@@ -13,6 +13,7 @@ from .parallel import ParallelProvider
 from .perplexity import PerplexityProvider
 from .responses import ResponsesProvider
 from .tavily import TavilyProvider
+from .tinyfish import TinyFishProvider
 from .you import YouProvider
 from .zhipu_chat_search import ZhipuChatSearchProvider
 from .zhipu_web_search import ZhipuWebSearchProvider
@@ -33,6 +34,7 @@ __all__ = [
     "PerplexityProvider",
     "ResponsesProvider",
     "TavilyProvider",
+    "TinyFishProvider",
     "YouProvider",
     "ZhipuChatSearchProvider",
     "ZhipuWebSearchProvider",

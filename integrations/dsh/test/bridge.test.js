@@ -127,6 +127,29 @@ test('Keenable uses its own optional credential and endpoint without inheriting 
   assert.ok(!JSON.stringify(calls).includes('synthetic-keenable-key'))
 })
 
+test('TinyFish uses its own credential and endpoint without inheriting keys', async () => {
+  const environments = []
+  const calls = []
+  const bridge = new PythonSearchBridge({
+    spawn: (command, args, options) => {
+      environments.push(options.env)
+      return spawnFor(replyToCalls({ providers: { tinyfish: { results: [] } } }, calls), {})(command, args, options)
+    },
+    env: { PATH: '/bin', TINYFISH_API_KEY: 'inherited-private-key' }, lineMode: true,
+  })
+  for (const credential of ['synthetic-tinyfish-key', '']) {
+    await bridge.search({
+      query: 'Research', maxResults: 2, providers: ['tinyfish'],
+      entries: [{ kind: 'tinyfish', credentialRef: 'TINYFISH_API_KEY', baseURL: 'https://example.org' }],
+      resolveValue: async () => credential, timeoutMs: 1000,
+    })
+  }
+  assert.equal(environments[0].TINYFISH_API_KEY, 'synthetic-tinyfish-key')
+  assert.equal(environments[0].AGENT_WEB_SEARCH_TINYFISH_ENDPOINT, 'https://example.org/')
+  assert.equal(environments[1].TINYFISH_API_KEY, undefined)
+  assert.ok(!JSON.stringify(calls).includes('synthetic-tinyfish-key'))
+})
+
 test('bridge calls only web_search, propagates maxResults, preserves the native payload, and cleans up', async () => {
   const state = {}
   const calls = []

@@ -110,6 +110,17 @@ test('the Keenable settings row is optional, off by default, and follows Context
   assert.ok(rows.indexOf(keenable) > rows.findIndex(node => node.props.entry.kind === 'context'))
 })
 
+test('the TinyFish settings row is optional, off by default, and follows Tavily', () => {
+  const { registrations, injected } = mounted(undefined, { providers: [] })
+  const section = registrations.find(item => item.definition.name === 'settings.section')
+  const sources = view(section, injected, 'sources', injected.hooks.agentWebSearch.getSnapshot())
+  const rows = all(sources).filter(node => node.type?.name === 'UpstreamRow')
+  const tinyfish = rows.find(node => node.props.entry.kind === 'tinyfish')
+  assert.ok(tinyfish)
+  assert.equal(tinyfish.props.entry.enabled, false)
+  assert.ok(rows.indexOf(tinyfish) > rows.findIndex(node => node.props.entry.kind === 'tavily'))
+})
+
 test('retired sources disappear from the queue and the sources tab', async () => {
   const { registrations, injected } = mounted()
   const section = registrations.find(item => item.definition.name === 'settings.section')
